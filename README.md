@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC4 · The Missing Truth
+# BLACKWATER FALLS 404 — RC5 · Seven Days of Darkness
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -56,3 +56,6 @@ RC2: arte, interiores, colisiones y cámara. RC3: agendas y relaciones. RC4: ded
 
 ## RC4 — The Missing Truth
 La investigación principal deja de ser lineal: motel, diner y comisaría son accesibles en cualquier orden; la fotografía requiere el informe o el recibo. La señal final requiere cuatro pruebas y las deducciones de hora y origen. B abre el tablero (también J > Tablero); selecciona dos pruebas y una hipótesis. Las elecciones incorrectas pueden repetirse sin perder progreso. Cinco archivos secundarios se encuentran en interiores de tienda, iglesia, observatorio, cabaña y casa Voss. Dos deducciones adicionales son opcionales. Se incluyen una ilustración vectorial original de la fotografía y reproducción sintetizada de los tres pulsos (no voces grabadas). El modo guiado está desactivado inicialmente; se puede activar en Ajustes. Los guardados RC1–RC3 se migran, incluyendo los finales ya alcanzados. La campaña sigue siendo el primer día. Las preguntas y confrontaciones son ramas de diálogo preescritas.
+
+## RC5 — Seven Days of Darkness
+La historia continúa del 25 al 31 de diciembre. C o J > Diario de campaña muestra los capítulos accesibles, sus tres documentos diarios y decisiones. Tras resolver el primer día, el botón Comenzar día 2 inicia la continuación; cada día requiere sus tres documentos y una elección para avanzar. Las desapariciones de Noel e Isaac persisten. Las 18 nuevas evidencias se encuentran en las localizaciones existentes, en puerta o mesa del interior. Cuatro desenlaces de campaña dependen de elecciones acumuladas. No se han añadido escenarios nuevos ni IA diaria específica; las agendas exteriores se repiten con los desaparecidos excluidos. El reloj sigue limitado a la franja nocturna y cambiar de día requiere una decisión, no la medianoche. Guardados RC1–RC4 compatibles.
