@@ -18,21 +18,6 @@ try:
         p.set_default_timeout(20000)
         errors=[]
         p.on('pageerror', lambda e: errors.append(str(e)))
-        # Apply the fixture in the next document, after the previous page's
-        # visibilitychange autosave and before the game reads localStorage.
-        p.add_init_script("""() => {
-            try {
-                const fixture=sessionStorage.getItem('qa-next-exterior');
-                if(!fixture)return;
-                sessionStorage.removeItem('qa-next-exterior');
-                const key='blackwater404-save-v1';
-                const state=JSON.parse(localStorage.getItem(key));
-                const [x,z]=JSON.parse(fixture);
-                state.player={x,z,heading:0};
-                state.driving=false;
-                localStorage.setItem(key,JSON.stringify(state));
-            } catch(e) { console.error('QA fixture:',e); }
-        }""")
         p.goto(url)
         expect(p.locator('#newGame')).to_be_visible()
         p.locator('#newGame').click()
@@ -41,8 +26,12 @@ try:
         def saved():
             return p.evaluate("JSON.parse(localStorage.getItem('blackwater404-save-v1'))")
         def go_to(x,z):
-            p.evaluate("coords=>sessionStorage.setItem('qa-next-exterior',JSON.stringify(coords))",[x,z])
-            p.reload()
+            # Leave gameplay first, so no running autosave can overwrite the fixture.
+            p.locator('#pauseBtn').click()
+            p.get_by_role('button',name='Menú principal').click()
+            expect(p.locator('#start')).to_be_visible()
+            p.evaluate("""([x,z])=>{const key='blackwater404-save-v1';const state=JSON.parse(localStorage.getItem(key));state.player={x,z,heading:0};state.driving=false;localStorage.setItem(key,JSON.stringify(state));}""",[x,z])
+            assert saved()['player']['x']==x and saved()['player']['z']==z
             p.locator('#continueGame').click()
             expect(p.locator('#hud')).to_be_visible()
             assert saved()['player']['x']==x and saved()['player']['z']==z, saved()['player']
@@ -106,6 +95,12 @@ try:
         assert saved()['ending']=='broadcast'
         p.get_by_role('button',name='Seguir explorando').click()
         expect(p.locator('#goal')).to_have_text('Capítulo I completado')
+        p.locator('#pauseBtn').click()
+        p.get_by_role('button',name='Menú principal').click()
+        p.reload()
+        p.locator('#continueGame').click()
+        expect(p.locator('#modalTitle')).to_have_text('La voz al otro lado')
+        assert saved()['ending']=='broadcast'
         assert not errors, errors
         print('PASS: HTTP browser, nonlinear investigation, menu save protection, board wrong/right hypotheses, real interior movement, secondary archive, ending and persistence.')
         browser.close()
