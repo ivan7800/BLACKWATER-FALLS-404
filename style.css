@@ -9,3 +9,5 @@
 #controls{flex-wrap:wrap;gap:.45rem 1rem}
 @media(max-height:520px){#objective p{display:none}#objective{top:3.7rem}#mini,#status{bottom:2.6rem}}
 @media(prefers-reduced-motion:reduce){.menu button{transition:none}.menu button:hover{transform:none}}
+
+.artifact{background:#1b282c;border:1px solid #53605a;padding:.7rem;margin:.5rem 0;color:#e5ddc8}.artifact small{color:#d8b27e;letter-spacing:.18em}.artifact svg{display:block;width:100%;max-width:320px;margin:.7rem auto;border:7px solid #c4b8a0;filter:sepia(.3)}.artifact p{font-family:Georgia,serif}.waveform{display:flex;align-items:center;justify-content:center;gap:3px;height:64px;background:#0d191e;margin:.5rem 0}.waveform i{width:3px;background:#a5b7a9}.deduction{border:1px solid #52636b;background:#101b22;padding:.85rem;margin:.7rem 0}.deduction h3{margin:0;color:#e8c794;font-family:Georgia,serif}.deduction-controls{display:grid;gap:.5rem;margin:.6rem 0}.deduction-controls label{display:grid;gap:.3rem;font-size:.75rem;color:#c5d2d2}.deduction-controls select{width:100%;font:inherit;color:#e4e9e3;background:#21323a;border:1px solid #647a80;padding:.55rem;border-radius:3px}.deduction>p:last-child{margin-bottom:0}

@@ -14,6 +14,12 @@ with sync_playwright() as pw:
     p.keyboard.press('m');assert p.locator('#modalTitle').text_content()=='Mapa del valle';p.locator('#closeModal').click();p.keyboard.press('j');assert p.locator('#modalTitle').text_content()=='Expediente Mercer';p.locator('#closeModal').click()
     p.evaluate('window.__qa.fixture(window.__qa.state().car)');p.keyboard.press('v');assert p.locator('#mode').text_content()=='EN VEHÍCULO' or p.evaluate('window.__qa.state().driving');p.keyboard.press('v');assert not p.evaluate('window.__qa.state().driving')
     for i in range(5):
+        if i==4:
+            p.keyboard.press('b') if not p.locator('#modal').is_visible() else None
+            cards=p.locator('.deduction')
+            for k,a,bv,answer in [(0,'tape','receipt','0'),(1,'report','photo','1')]:
+                sels=cards.nth(k).locator('select');sels.nth(0).select_option(a);sels.nth(1).select_option(bv);sels.nth(2).select_option(answer);cards.nth(k).get_by_role('button',name='Contrastar').click()
+            p.locator('#closeModal').click()
         p.evaluate('(i)=>{let q=window.__qa; q.fixture(q.entry(q.places.find(p=>p.id===q.clues[i].place)))}',i);p.keyboard.press('f');assert p.locator('#modalKicker').text_content()=='EVIDENCIA INCORPORADA';p.get_by_role('button',name='Archivar evidencia').click();assert p.evaluate('window.__qa.state().clues.length')==i+1
     p.get_by_role('button',name='Responder a la señal').click();assert p.locator('#modalTitle').text_content()=='La voz al otro lado';p.get_by_role('button',name='Seguir explorando').click();assert p.locator('#goal').text_content()=='Capítulo I completado';assert not errs,errs
     print('PASS: menú, render CPU/WebGL, HUD, movimiento, mapa, expediente, vehículo, cinco evidencias y final. Render:',p.locator('#weather').text_content(),flush=True)
