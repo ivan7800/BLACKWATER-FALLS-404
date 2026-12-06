@@ -1,0 +1,2 @@
+# RC2 verification scope
+Changes: original procedural world detail, material shading, camera obstacle checks, optional twelve room instances with independent collision and exterior save compatibility. Automated Node tests cover the original game logic and room traversal, boundaries, and camera. The GitHub quality workflow must pass before deployment. No claim of browser/GPU performance or visual acceptance; these require actual browser and hardware. REA documentation consulted; CLI not executed.

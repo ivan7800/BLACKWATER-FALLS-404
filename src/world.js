@@ -1,4 +1,4 @@
-export const VERSION='1.0.0-rc.1';
+export const VERSION='1.0.0-rc.2';
 export const BOUNDS=155;
 export const places=[
 {id:'motel',name:'Motel Pine Rest',x:-18,z:18,w:20,d:9,h:6,color:[.35,.27,.22],clue:'tape',label:'MOTEL'},
@@ -33,3 +33,41 @@ export function blocked(x,z,r=.55){return Math.abs(x)>BOUNDS-r||Math.abs(z)>BOUN
 export function move(o,dx,dz,r=.55){if(!blocked(o.x+dx,o.z,r))o.x+=dx;if(!blocked(o.x,o.z+dz,r))o.z+=dz;}
 export function loadState(raw){try{const s=JSON.parse(raw);if(!s||s.version!==1||!Array.isArray(s.clues)||!Array.isArray(s.talked))return null;const f=fresh();for(const k of ['player','car']){const p=s[k];if(!p||![p.x,p.z,p.heading].every(Number.isFinite)||blocked(p.x,p.z,k==='car'?1.5:.55))return null;f[k]={x:p.x,z:p.z,heading:p.heading};}f.minute=Number.isFinite(s.minute)?clamp(s.minute,1120,1439):1120;f.fuel=Number.isFinite(s.fuel)?clamp(s.fuel,0,100):100;f.driving=s.driving===true;f.lights=s.lights!==false;f.clues=clues.slice(0,clues.findIndex(c=>!s.clues.includes(c.id))===-1?clues.length:clues.findIndex(c=>!s.clues.includes(c.id))).map(c=>c.id);f.talked=npcs.filter(n=>s.talked.includes(n.id)).map(n=>n.id);f.ending=f.clues.length===clues.length&&['broadcast','silence'].includes(s.ending)?s.ending:null;return f;}catch{return null;}}
 export function formatTime(m){const t=Math.floor(m);return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;}
+
+ // RC2 rooms use a separate coordinate space; the exterior save schema remains v1.
+export const roomLayouts = {
+ motel:[[-4,-3,3,5,'bed'],[4,-5,2.5,1.4,'desk'],[4,2,2,2,'chair']],
+ diner:[[-4,-3,2,7,'counter'],[3,-4,3,2,'booth'],[3,1,3,2,'booth']],
+ sheriff:[[-4,-4,2,5,'shelf'],[3,-4,3,2,'desk'],[3,2,2,2,'chair']],
+ station:[[-4,-3,2,6,'shelf'],[4,-4,2.5,2,'counter']],
+ church:[[-4,-4,3,1.4,'pew'],[4,-4,3,1.4,'pew'],[-4,0,3,1.4,'pew'],[4,0,3,1.4,'pew']],
+ mill:[[-4,-3,3,5,'crate'],[4,-4,3,3,'machine']],
+ radio:[[-4,-4,2,5,'machine'],[4,-5,3,2,'desk'],[4,1,2,2,'shelf']],
+ cabin:[[-4,-3,3,4,'bed'],[4,-4,2.5,2,'desk']],
+ observatory:[[-4,-3,3,4,'machine'],[4,-4,3,2,'desk']],
+ store:[[-4,-3,2,6,'shelf'],[4,-3,2,6,'shelf']],
+ house1:[[-4,-3,3,4,'bed'],[4,-4,3,2,'desk']],
+ house2:[[-4,-3,3,4,'bed'],[4,-4,3,2,'desk']]
+};
+export const roomSpawn=()=>({x:0,z:6.5,heading:0});
+export const roomEvidence={x:0,z:-5.5};
+export const roomExit={x:0,z:7.7};
+export function roomBlocked(id,x,z,r=.55){
+ const props=roomLayouts[id];
+ return !props||!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>7-r||Math.abs(z)>9-r||
+ props.some(([a,b,w,d])=>Math.abs(x-a)<w/2+r&&Math.abs(z-b)<d/2+r);
+}
+export function moveRoom(id,p,dx,dz,r=.55){
+ if(!roomBlocked(id,p.x+dx,p.z,r))p.x+=dx;
+ if(!roomBlocked(id,p.x,p.z+dz,r))p.z+=dz;
+}
+export function cameraPosition(p,driving=false,room=null){
+ const distance=driving?8:5.8, fx=Math.sin(p.heading),fz=-Math.cos(p.heading);
+ let x=p.x,z=p.z;
+ for(let d=.25;d<=distance;d+=.25){
+ const a=p.x-fx*d,b=p.z-fz*d;
+ if(room?roomBlocked(room,a,b,.22):blocked(a,b,.22))break;
+ x=a;z=b;
+ }
+ return [x,room?3.15:driving?4.7:3.7,z];
+}
