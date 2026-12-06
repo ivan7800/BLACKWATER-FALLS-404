@@ -55,7 +55,7 @@ export const roomExit={x:0,z:7.7};
 export function roomBlocked(id,x,z,r=.55){
  const props=roomLayouts[id];
  return !props||!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>7-r||Math.abs(z)>9-r||
- props.some(([a,b,w,d])=>Math.abs(x-a)<w/2+r&&Math.abs(z-b)<d/2+r);
+ [...props,[0,-6.8,2.8,1.3]].some(([a,b,w,d])=>Math.abs(x-a)<w/2+r&&Math.abs(z-b)<d/2+r);
 }
 export function moveRoom(id,p,dx,dz,r=.55){
  if(!roomBlocked(id,p.x+dx,p.z,r))p.x+=dx;
