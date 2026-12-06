@@ -1,4 +1,4 @@
-export const VERSION='1.0.0-rc.3';
+export const VERSION='1.0.0-rc.4';
 export const BOUNDS=155;
 export const places=[
 {id:'motel',name:'Motel Pine Rest',x:-18,z:18,w:20,d:9,h:6,color:[.35,.27,.22],clue:'tape',label:'MOTEL'},
@@ -146,12 +146,54 @@ export const entry=p=>({x:p.x,z:p.z+p.d/2+2});
 export const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 
-export function fresh(){return {version:1,player:{x:-7,z:32,heading:-.97},car:{x:-6,z:27,heading:0},driving:false,minute:1120,fuel:100,clues:[],talked:[],social:{},tracked:null,lights:true,ending:null};}
-export function nextClue(s){return clues.find(c=>!s.clues.includes(c.id))||null;}
-export function collect(s,id){const c=nextClue(s);if(!c||c.id!==id)return false;s.clues.push(id);return true;}
+export function fresh(){return {version:1,player:{x:-7,z:32,heading:-.97},car:{x:-6,z:27,heading:0},driving:false,minute:1120,fuel:100,clues:[],investigationVersion:2,extras:[],deductions:[],guided:false,talked:[],social:{},tracked:null,lights:true,ending:null};}
+
+export const extraClues=[
+ {id:'ledger',place:'store',title:'Libro de entregas',kind:'DOCUMENTO',detail:'25 DIC · Evelyn Mercer · paquete 97. La casilla de entrega está en blanco. La firma de recepción fue tachada.',hint:'La tienda general conserva el libro de entregas.'},
+ {id:'bellnote',place:'church',title:'Registro de campanas',kind:'DOCUMENTO',detail:'23:17 aparece escrito en siete páginas consecutivas. Las anotaciones más antiguas tienen veinte años.',hint:'Consulta la mesa de la sacristía.'},
+ {id:'skylog',place:'observatory',title:'Registro del cielo',kind:'DOCUMENTO',detail:'En la placa de observación falta una región circular de estrellas. La anotación indica una perturbación a 97.4 MHz.',hint:'Revisa los registros del observatorio.'},
+ {id:'mapnote',place:'cabin',title:'Mapa de líneas enterradas',kind:'MAPA',detail:'Una línea de cable conecta el aserradero con la torre KBF-97. Junto al lago se lee: NO RESPONDER DOS VECES.',hint:'La cabaña del lago guarda un mapa.'},
+ {id:'powerlog',place:'house2',title:'Parte eléctrico',kind:'DOCUMENTO',detail:'El circuito de KBF-97 figura desconectado, pero un contador aislado registra consumo. No identifica la fuente.',hint:'Busca el parte eléctrico en casa de los Voss.'}
+];
+export const deductionRules=[
+ {id:'time',title:'La hora imposible',question:'¿Qué relaciona las dos fechas?',pair:['tape','receipt'],options:['La señal anticipa sucesos','El motel cobra dos veces','La cinta pertenece al sheriff'],correct:0,result:'El casete y el recibo comparten las 23:17, pero uno contiene una fecha futura. La hipótesis es una transmisión fuera del orden temporal.'},
+ {id:'source',title:'Origen de la frecuencia',question:'¿Dónde se concentra la conexión física?',pair:['report','photo'],options:['La iglesia','KBF-97 y el aserradero','El motel'],correct:1,result:'El informe contiene 97.4 MHz y la fotografía conduce desde el aserradero a KBF-97. La torre es el siguiente punto de investigación.'},
+ {id:'power',title:'Una emisión sin suministro',question:'¿Qué hipótesis permiten estos registros?',pair:['powerlog','skylog'],options:['La radio está necesariamente averiada','La fuente eléctrica está identificada','Existe una perturbación asociada a la frecuencia pese al corte'],correct:2,result:'El parte eléctrico y el registro astronómico sostienen una anomalía, pero no identifican su causa.'},
+ {id:'pattern',title:'Un patrón recurrente',question:'¿Qué relación sugieren estos documentos?',pair:['bellnote','tape'],options:['Las 23:17 se repiten en distintas fuentes','Las campanas nunca sonaron','La cinta fue grabada en la iglesia'],correct:0,result:'El registro de campanas y el casete repiten la misma hora. Todavía no prueban quién controla la señal.'}
+];
+export const hasEvidence=(s,id)=>s.clues.includes(id)||s.extras.includes(id);
+export function canCollect(s,id){
+ if(!clues.some(c=>c.id===id)||s.clues.includes(id))return false;
+ if(id==='photo')return s.clues.includes('report')||s.clues.includes('receipt');
+ if(id==='signal')return ['tape','receipt','report','photo'].every(k=>s.clues.includes(k))&&['time','source'].every(k=>s.deductions.includes(k));
+ return true;
+}
+export const availableClues=s=>clues.filter(c=>canCollect(s,c.id));
+export function nextClue(s){return availableClues(s)[0]||null;}
+export const chapterReady=s=>clues.every(c=>s.clues.includes(c.id))&&['time','source'].every(k=>s.deductions.includes(k));
+export function collect(s,id){if(!canCollect(s,id))return false;s.clues.push(id);s.clues.sort((a,b)=>clues.findIndex(c=>c.id===a)-clues.findIndex(c=>c.id===b));return true;}
+export function collectExtra(s,id,place){if(!extraClues.some(c=>c.id===id&&c.place===place)||s.extras.includes(id))return false;s.extras.push(id);s.extras.sort((a,b)=>extraClues.findIndex(c=>c.id===a)-extraClues.findIndex(c=>c.id===b));return true;}
+export function solveDeduction(s,id,a,b,answer){
+ const rule=deductionRules.find(d=>d.id===id);
+ if(!rule||s.deductions.includes(id)||a===b||!hasEvidence(s,a)||!hasEvidence(s,b)||!rule.pair.every(k=>k===a||k===b)||answer!==rule.correct)return false;
+ s.deductions.push(id);s.deductions.sort((a,b)=>deductionRules.findIndex(d=>d.id===a)-deductionRules.findIndex(d=>d.id===b));return true;
+}
+export function normalizeInvestigation(f,s){
+ if(s.investigationVersion!==2){
+  // Old saves had a fixed prefix, and a collected signal already implied completion.
+  for(const c of clues){if(!s.clues.includes(c.id))break;if(c.id==='signal'){f.deductions=['time','source'];}collect(f,c.id);}
+  return;
+ }
+ for(const c of extraClues)if(Array.isArray(s.extras)&&s.extras.includes(c.id))collectExtra(f,c.id,c.place);
+ for(const id of ['tape','receipt','report','photo'])if(s.clues.includes(id))collect(f,id);
+ for(const d of deductionRules)if(Array.isArray(s.deductions)&&s.deductions.includes(d.id))solveDeduction(f,d.id,...d.pair,d.correct);
+ if(s.clues.includes('signal'))collect(f,'signal');
+ f.guided=s.guided===true;
+}
+
 export function blocked(x,z,r=.55){return Math.abs(x)>BOUNDS-r||Math.abs(z)>BOUNDS-r||places.some(p=>Math.abs(x-p.x)<p.w/2+r&&Math.abs(z-p.z)<p.d/2+r)||((x-112)**2+(z-100)**2<23**2);}
 export function move(o,dx,dz,r=.55){if(!blocked(o.x+dx,o.z,r))o.x+=dx;if(!blocked(o.x,o.z+dz,r))o.z+=dz;}
-export function loadState(raw){try{const s=JSON.parse(raw);if(!s||s.version!==1||!Array.isArray(s.clues)||!Array.isArray(s.talked))return null;const f=fresh();for(const k of ['player','car']){const p=s[k];if(!p||![p.x,p.z,p.heading].every(Number.isFinite)||blocked(p.x,p.z,k==='car'?1.5:.55))return null;f[k]={x:p.x,z:p.z,heading:p.heading};}f.minute=Number.isFinite(s.minute)?clamp(s.minute,1120,1439):1120;f.fuel=Number.isFinite(s.fuel)?clamp(s.fuel,0,100):100;f.driving=s.driving===true;f.lights=s.lights!==false;f.clues=clues.slice(0,clues.findIndex(c=>!s.clues.includes(c.id))===-1?clues.length:clues.findIndex(c=>!s.clues.includes(c.id))).map(c=>c.id);f.talked=npcs.filter(n=>s.talked.includes(n.id)).map(n=>n.id);for(const n of npcs){const a=s.social?.[n.id];if(!a||!Array.isArray(a.topics))continue;const topics=['intro','alibi','press'].filter(k=>a.topics.includes(k));if(!topics.includes('alibi')&&topics.includes('press'))topics.splice(topics.indexOf('press'),1);if(topics.length){f.social[n.id]={topics,trust:clamp(topics.reduce((v,k)=>v+(k==='press'?-1:1),0),-2,2)};if(!f.talked.includes(n.id))f.talked.push(n.id);}}f.tracked=f.talked.includes(s.tracked)&&!absent(npcs.find(n=>n.id===s.tracked),f.minute)?s.tracked:null;f.ending=f.clues.length===clues.length&&['broadcast','silence'].includes(s.ending)?s.ending:null;return f;}catch{return null;}}
+export function loadState(raw){try{const s=JSON.parse(raw);if(!s||s.version!==1||!Array.isArray(s.clues)||!Array.isArray(s.talked))return null;const f=fresh();for(const k of ['player','car']){const p=s[k];if(!p||![p.x,p.z,p.heading].every(Number.isFinite)||blocked(p.x,p.z,k==='car'?1.5:.55))return null;f[k]={x:p.x,z:p.z,heading:p.heading};}f.minute=Number.isFinite(s.minute)?clamp(s.minute,1120,1439):1120;f.fuel=Number.isFinite(s.fuel)?clamp(s.fuel,0,100):100;f.driving=s.driving===true;f.lights=s.lights!==false;normalizeInvestigation(f,s);f.talked=npcs.filter(n=>s.talked.includes(n.id)).map(n=>n.id);for(const n of npcs){const a=s.social?.[n.id];if(!a||!Array.isArray(a.topics))continue;const topics=['intro','alibi','press'].filter(k=>a.topics.includes(k));if(!topics.includes('alibi')&&topics.includes('press'))topics.splice(topics.indexOf('press'),1);if(topics.length){f.social[n.id]={topics,trust:clamp(topics.reduce((v,k)=>v+(k==='press'?-1:1),0),-2,2)};if(!f.talked.includes(n.id))f.talked.push(n.id);}}f.tracked=f.talked.includes(s.tracked)&&!absent(npcs.find(n=>n.id===s.tracked),f.minute)?s.tracked:null;f.ending=chapterReady(f)&&['broadcast','silence'].includes(s.ending)?s.ending:null;return f;}catch{return null;}}
 export function formatTime(m){const t=Math.floor(m);return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;}
 
  // RC2 rooms use a separate coordinate space; the exterior save schema remains v1.

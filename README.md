@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC3 · The Town That Forgot
+# BLACKWATER FALLS 404 — RC4 · The Missing Truth
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -53,3 +53,6 @@ RC2: arte, interiores, colisiones y cámara. RC3: agendas y relaciones. RC4: ded
 
 ## RC3 — The Town That Forgot
 35 habitantes con nombre, ocupación, vínculos y agendas vespertinas. Sus rutas exteriores se calculan sobre una cuadrícula con comprobación de obstáculos; los interiores siguen siendo instancias sin residentes simulados. T o Expediente > Censo permite revisar habitantes, entrevistas, testimonios contradictorios y seguir a un testigo conocido en el mapa. F abre conversaciones; preguntar por la noche registra la coartada y cambia la confianza una sola vez. Señalar una discrepancia reduce la confianza una sola vez. No se penaliza la campaña principal por estas decisiones. A las 23:17 y 23:30 desaparecen dos personajes secundarios y se incorporan incidencias al censo. Esc > Esperar 15 min permite avanzar el reloj; nunca supera las 23:59 del día 1. Las partidas RC1/RC2 se cargan sin perder pistas ni posición. Los testimonios son intencionadamente contradictorios, no evidencias verificadas; la deducción narrativa avanzada corresponde a RC4.
+
+## RC4 — The Missing Truth
+La investigación principal deja de ser lineal: motel, diner y comisaría son accesibles en cualquier orden; la fotografía requiere el informe o el recibo. La señal final requiere cuatro pruebas y las deducciones de hora y origen. B abre el tablero (también J > Tablero); selecciona dos pruebas y una hipótesis. Las elecciones incorrectas pueden repetirse sin perder progreso. Cinco archivos secundarios se encuentran en interiores de tienda, iglesia, observatorio, cabaña y casa Voss. Dos deducciones adicionales son opcionales. Se incluyen una ilustración vectorial original de la fotografía y reproducción sintetizada de los tres pulsos (no voces grabadas). El modo guiado está desactivado inicialmente; se puede activar en Ajustes. Los guardados RC1–RC3 se migran, incluyendo los finales ya alcanzados. La campaña sigue siendo el primer día. Las preguntas y confrontaciones son ramas de diálogo preescritas.
