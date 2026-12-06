@@ -101,6 +101,32 @@ try:
         p.locator('#continueGame').click()
         expect(p.locator('#modalTitle')).to_have_text('La voz al otro lado')
         assert saved()['ending']=='broadcast'
+        p.get_by_role('button',name='Comenzar día 2').click()
+        days=[
+          [('register',-18,24.5),('census',18,-11.5),('song',18,25)],
+          [('depth',90,89),('wire',-83,14.5),('plate',-100,-83.5)],
+          [('calendar',75,-3),('dispatch',-49,27),('letter',48,-14)],
+          [('memory',47,29),('reel',8,-100),('receipt2',-23,-11)],
+          [('roadlog',-23,-11),('evac',18,-11.5),('anchor',75,-3)],
+          [('origin',-100,-83.5),('evelyn',90,89),('switch',8,-100)]
+        ]
+        decisions=['Compartirlos con los habitantes','Examinar la anomalía del lago','Exigir que Voss reconozca lo ocurrido','Escuchar sin responder','Reunir a los vecinos','Transmitir los nombres']
+        for day,entries in enumerate(days,2):
+            p.get_by_role('button',name='Comenzar investigación').click()
+            assert saved()['day']==day
+            for id,x,z in entries:
+                go_to(x,z)
+                p.keyboard.press('f')
+                expect(p.locator('#modalKicker')).to_have_text('EVIDENCIA / DÍA '+str(day))
+                p.get_by_role('button',name='Archivar evidencia').click()
+                assert id in saved()['caseFiles']
+            p.get_by_role('button',name=decisions[day-2]).click()
+            if day<7:
+                p.get_by_role('button',name='Comenzar día '+str(day+1)).click()
+            else:
+                expect(p.locator('#modalTitle')).to_have_text('Los nombres permanecen')
+                assert saved()['campaignEnding']=='memory'
+        assert len(saved()['caseFiles'])==18
         assert not errors, errors
         print('PASS: HTTP browser, nonlinear investigation, menu save protection, board wrong/right hypotheses, real interior movement, secondary archive, ending and persistence.')
         browser.close()
