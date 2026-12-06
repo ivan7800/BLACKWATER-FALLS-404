@@ -37,7 +37,7 @@ function witness(n){
  if(a.topics.includes('alibi'))content.push(paragraph('Coartada · '+n.statement));
  if(a.topics.includes('press'))content.push(paragraph('No tengo nada más que añadir. Pregunta a '+other.name+'.'));
  const actions=[button('Preguntar por la noche',()=>{socialRecord(s,n,'alibi');save();witness(n);},true)];
- if(a.topics.includes('alibi')&&contradictions(s).some(c=>c.a===n.id||c.b===n.id))actions.push(button('Señalar contradicción',()=>{socialRecord(s,n,'press');save();witness(n);}));
+ if(a.topics.includes('alibi')&&!a.topics.includes('press')&&contradictions(s).some(c=>c.a===n.id||c.b===n.id))actions.push(button('Señalar contradicción',()=>{socialRecord(s,n,'press');save();witness(n);}));
  actions.push(button(s.tracked===n.id?'Dejar de seguir':'Seguir testigo',()=>{s.tracked=s.tracked===n.id?null:n.id;save();witness(n);}));
  actions.push(button('Continuar',()=>{close();let c=nextClue(s);if(c?.place==='diner'&&n.id==='mara')evidence(c);}));
  show('talk',n.name,'TESTIGO',content,actions);

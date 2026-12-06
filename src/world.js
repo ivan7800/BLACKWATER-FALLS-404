@@ -25,39 +25,39 @@ const originalNpcs=[{id:'mara',name:'Mara Hale',a:[22,8],b:[49,12],color:[.65,.3
 
 // The first five retain their stable RC1 IDs and primary lines.
 const people = [
- ['mara','Camarera','diner','house1','store','lena','radio','apagada','La radio del Aurora dejó de sonar antes de las nueve.'],
+ ['mara','Camarera','diner','house1','store','lena','radio','apagada','A las nueve sintonicé KBF-97 en el Aurora y no había señal.'],
  ['sheriff','Sheriff','sheriff','house2','station','deputy','radio','apagada','La emisora no ha emitido desde hace veinte años.'],
- ['owen','Operario','mill','cabin','station','foreman','radio','activa','Vi encenderse la torre; alguien estaba emitiendo.'],
+ ['owen','Operario','mill','cabin','station','foreman','radio','activa','A las nueve escuché KBF-97 en la radio del aserradero.'],
  ['lena','Recepcionista','motel','house1','diner','mara','motel','dos','Había dos huéspedes registrados en la habitación seis.'],
  ['eli','Sacristán','church','cabin','diner','pastor','bell','sola','La campana sonó sin nadie en el campanario.'],
- ['deputy','Ayudante Nora Bell','sheriff','house2','diner','sheriff','radio','activa','Recibí una llamada de KBF-97 mientras patrullaba.'],
- ['foreman','Capataz Amos Reed','mill','cabin','station','owen','mill','cerrado','Cerré el aserradero a las ocho; nadie se quedó dentro.'],
- ['pastor','Pastor Gideon Marsh','church','house2','store','eli','bell','manual','Yo mismo hice sonar la campana a las nueve.'],
- ['iris','Iris Cole · cocinera','diner','house1','motel','mara','motel','uno','La mujer de la habitación seis cenó sola.'],
- ['walt','Walter Finch · mecánico','station','house2','mill','owen','mill','abierto','A las nueve todavía había luz en el aserradero.'],
+ ['deputy','Nora Bell · ayudante del sheriff','sheriff','house2','diner','sheriff','radio','activa','A las nueve escuché KBF-97 en la radio de la patrulla.'],
+ ['foreman','Amos Reed · capataz','mill','cabin','station','owen','mill','cerrado','A las nueve el aserradero estaba cerrado y vacío.'],
+ ['pastor','Gideon Marsh · pastor','church','house2','store','eli','bell','manual','Yo mismo hice sonar la campana a las nueve.'],
+ ['iris','Iris Cole · cocinera','diner','house1','motel','mara','motel','uno','Vi el registro de la habitación seis: solo figuraba una huésped.'],
+ ['walt','Walter Finch · mecánico','station','house2','mill','owen','mill','abierto','A las nueve vi el aserradero abierto y a un operario dentro.'],
  ['ruth','Ruth Vale · comerciante','store','house1','church','iris','parcel','entregado','El paquete de Evelyn se entregó esta tarde.'],
  ['caleb','Caleb Moss · cartero','store','house2','motel','ruth','parcel','pendiente','No entregué ese paquete; sigue en mi furgoneta.'],
  ['june','June Adler · enfermera','sheriff','house1','diner','nora','clinic','vacia','La enfermería estaba vacía cuando cerré.'],
  ['nora','Nora Wynn · enfermera','sheriff','house2','store','june','clinic','ocupada','Alguien seguía llamando desde la enfermería.'],
- ['edgar','Edgar Shaw · vigilante','observatory','cabin','radio','lynn','sky','claro','No hubo niebla sobre el observatorio.'],
+ ['edgar','Edgar Shaw · vigilante','observatory','cabin','radio','lynn','sky','claro','A las ocho el cielo del observatorio estaba despejado.'],
  ['lynn','Lynn Fox · astrónoma','observatory','house1','store','edgar','sky','niebla','La cúpula quedó envuelta en niebla a las ocho.'],
- ['miles','Miles Kent · técnico','radio','motel','station','vera','radio','activa','El receptor marcó una portadora estable.'],
+ ['miles','Miles Kent · técnico','radio','motel','station','vera','radio','activa','A las nueve el receptor de KBF-97 marcaba una portadora estable.'],
  ['vera','Vera Knox · electricista','station','house2','radio','miles','power','cortada','Corté el suministro eléctrico de la torre.'],
  ['clara','Clara Beck · profesora','store','house1','church','ruth','school','cerrada','Los alumnos se marcharon antes del anochecer.'],
  ['sam','Sam Porter · conductor','station','motel','diner','walt','road','libre','La carretera norte estaba despejada.'],
- ['beth','Beth Crane · fotógrafa','motel','cabin','observatory','edgar','sky','niebla','Mis fotografías del cielo salieron blancas.'],
- ['arthur','Arthur Frost · leñador','mill','cabin','store','foreman','mill','abierto','Oí las sierras después de la hora de cierre.'],
+ ['beth','Beth Crane · fotógrafa','motel','cabin','observatory','edgar','sky','niebla','A las ocho fotografié una niebla densa sobre el observatorio.'],
+ ['arthur','Arthur Frost · leñador','mill','cabin','store','foreman','mill','abierto','A las nueve seguíamos trabajando dentro del aserradero.'],
  ['diane','Diane Rose · contable','store','house2','diner','ruth','parcel','pendiente','El albarán de Evelyn no está firmado.'],
  ['joseph','Joseph Dale · pescador','cabin','motel','station','sam','road','cortada','Una barrera cerraba el camino norte.'],
  ['olive','Olive Grey · bibliotecaria','church','house1','store','clara','school','abierta','Vi encendida el aula al pasar por delante.'],
- ['hector','Hector Lane · conserje','motel','house2','station','lena','motel','dos','Encontré dos llaves de la habitación seis.'],
+ ['hector','Hector Lane · conserje','motel','house2','station','lena','motel','dos','Comprobé el registro de la habitación seis: figuraban dos huéspedes.'],
  ['tess','Tess Quinn · periodista','diner','motel','sheriff','beth','clinic','ocupada','Una ambulancia salió del edificio después de las nueve.'],
  ['victor','Victor Snow · guardabosques','cabin','house2','observatory','joseph','road','cortada','La carretera estaba cerrada por orden del condado.'],
  ['agnes','Agnes Hill · jubilada','church','house1','diner','pastor','bell','sola','Estaba sentada frente a la iglesia. Nadie subió a la torre.'],
  ['louis','Louis Banks · repartidor','store','motel','station','caleb','parcel','entregado','Dejé un paquete sin destinatario en recepción.'],
- ['peter','Peter Young · aprendiz','mill','house2','diner','arthur','mill','cerrado','El turno nocturno fue cancelado.'],
+ ['peter','Peter Young · aprendiz','mill','house2','diner','arthur','mill','cerrado','A las nueve el aserradero estaba cerrado y vacío.'],
  ['helena','Helena Brooks · médica','sheriff','house1','church','june','clinic','vacia','No había pacientes registrados al cierre.'],
- ['noel','Noel Grant · músico','diner','motel','radio','miles','radio','activa','La señal entró por el amplificador durante mi ensayo.'],
+ ['noel','Noel Grant · músico','diner','motel','radio','miles','radio','activa','A las nueve la señal de KBF-97 entró por el amplificador.'],
  ['faye','Faye North · archivista','observatory','house1','store','lynn','power','activa','El contador de la torre seguía girando.'],
  ['isaac','Isaac Birch · vigilante','radio','cabin','station','vera','power','cortada','El interruptor principal estaba desconectado.']
 ];
@@ -68,7 +68,7 @@ export const npcs=people.map(([id,description,work,home,leisure,relation,topic,c
  color:original?.color||[.21+(i%5)*.09,.24+((i*3)%5)*.07,.23+((i*7)%6)*.065],
  line:original?.line||statement,a:original?.a||[0,0],b:original?.b||[0,0],offset:i%10};
 });
-npcs.find(n=>n.id==='deputy').name='Nora Bell';
+
 export const townEvents=[
  {id:'noel',minute:1397,title:'El músico ausente',detail:'El nombre de Noel Grant desaparece del censo a las 23:17.'},
  {id:'isaac',minute:1410,title:'La torre vacía',detail:'Isaac Birch deja de responder a las 23:30.'}
@@ -151,7 +151,7 @@ export function nextClue(s){return clues.find(c=>!s.clues.includes(c.id))||null;
 export function collect(s,id){const c=nextClue(s);if(!c||c.id!==id)return false;s.clues.push(id);return true;}
 export function blocked(x,z,r=.55){return Math.abs(x)>BOUNDS-r||Math.abs(z)>BOUNDS-r||places.some(p=>Math.abs(x-p.x)<p.w/2+r&&Math.abs(z-p.z)<p.d/2+r)||((x-112)**2+(z-100)**2<23**2);}
 export function move(o,dx,dz,r=.55){if(!blocked(o.x+dx,o.z,r))o.x+=dx;if(!blocked(o.x,o.z+dz,r))o.z+=dz;}
-export function loadState(raw){try{const s=JSON.parse(raw);if(!s||s.version!==1||!Array.isArray(s.clues)||!Array.isArray(s.talked))return null;const f=fresh();for(const k of ['player','car']){const p=s[k];if(!p||![p.x,p.z,p.heading].every(Number.isFinite)||blocked(p.x,p.z,k==='car'?1.5:.55))return null;f[k]={x:p.x,z:p.z,heading:p.heading};}f.minute=Number.isFinite(s.minute)?clamp(s.minute,1120,1439):1120;f.fuel=Number.isFinite(s.fuel)?clamp(s.fuel,0,100):100;f.driving=s.driving===true;f.lights=s.lights!==false;f.clues=clues.slice(0,clues.findIndex(c=>!s.clues.includes(c.id))===-1?clues.length:clues.findIndex(c=>!s.clues.includes(c.id))).map(c=>c.id);f.talked=npcs.filter(n=>s.talked.includes(n.id)).map(n=>n.id);for(const n of npcs){const a=s.social?.[n.id];if(!a||!Array.isArray(a.topics))continue;const topics=['intro','alibi','press'].filter(k=>a.topics.includes(k));if(!topics.includes('alibi')&&topics.includes('press'))topics.splice(topics.indexOf('press'),1);if(topics.length){f.social[n.id]={topics,trust:clamp(topics.reduce((v,k)=>v+(k==='press'?-1:1),0),-2,2)};if(!f.talked.includes(n.id))f.talked.push(n.id);}}f.tracked=f.talked.includes(s.tracked)?s.tracked:null;f.ending=f.clues.length===clues.length&&['broadcast','silence'].includes(s.ending)?s.ending:null;return f;}catch{return null;}}
+export function loadState(raw){try{const s=JSON.parse(raw);if(!s||s.version!==1||!Array.isArray(s.clues)||!Array.isArray(s.talked))return null;const f=fresh();for(const k of ['player','car']){const p=s[k];if(!p||![p.x,p.z,p.heading].every(Number.isFinite)||blocked(p.x,p.z,k==='car'?1.5:.55))return null;f[k]={x:p.x,z:p.z,heading:p.heading};}f.minute=Number.isFinite(s.minute)?clamp(s.minute,1120,1439):1120;f.fuel=Number.isFinite(s.fuel)?clamp(s.fuel,0,100):100;f.driving=s.driving===true;f.lights=s.lights!==false;f.clues=clues.slice(0,clues.findIndex(c=>!s.clues.includes(c.id))===-1?clues.length:clues.findIndex(c=>!s.clues.includes(c.id))).map(c=>c.id);f.talked=npcs.filter(n=>s.talked.includes(n.id)).map(n=>n.id);for(const n of npcs){const a=s.social?.[n.id];if(!a||!Array.isArray(a.topics))continue;const topics=['intro','alibi','press'].filter(k=>a.topics.includes(k));if(!topics.includes('alibi')&&topics.includes('press'))topics.splice(topics.indexOf('press'),1);if(topics.length){f.social[n.id]={topics,trust:clamp(topics.reduce((v,k)=>v+(k==='press'?-1:1),0),-2,2)};if(!f.talked.includes(n.id))f.talked.push(n.id);}}f.tracked=f.talked.includes(s.tracked)&&!absent(npcs.find(n=>n.id===s.tracked),f.minute)?s.tracked:null;f.ending=f.clues.length===clues.length&&['broadcast','silence'].includes(s.ending)?s.ending:null;return f;}catch{return null;}}
 export function formatTime(m){const t=Math.floor(m);return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;}
 
  // RC2 rooms use a separate coordinate space; the exterior save schema remains v1.
