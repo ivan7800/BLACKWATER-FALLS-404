@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC1
+# BLACKWATER FALLS 404 — RC2 · Winter of Silence
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -43,3 +43,10 @@ Implementación original, inspirada en mecánicas generales de aventuras de inve
 ### Siguientes etapas
 
 RC2: arte, interiores, colisiones y cámara. RC3: agendas y relaciones. RC4: deducción no lineal. RC5: campaña de siete días. RC6+: terror, audio, finales, optimización, accesibilidad y aceptación.
+
+## RC2 — Winter of Silence
+- I cerca de una puerta: entrar; I de nuevo o F cerca de la salida: regresar. B en mando; botón I táctil. F conserva las interacciones exteriores de RC1.
+- Las doce localizaciones tienen espacios interiores separados, con mobiliario específico, colisiones y mesa de investigación. No son recreaciones arquitectónicas completas: comparten dimensiones y estructura.
+- Mejora de detalles de edificios, nieve en los arcenes, materiales, vehículo, personaje y cámara con comprobación de obstáculos.
+- Las partidas RC1 conservan su formato; al guardar dentro de un edificio se conserva la posición exterior y al continuar se vuelve a la entrada. El minimapa sigue mostrando el exterior.
+- Pendiente: inspección visual real GPU/CPU, prueba manual de todos los interiores, mando físico y rendimiento. No se ha ejecutado REA.
