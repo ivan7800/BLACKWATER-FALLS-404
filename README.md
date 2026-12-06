@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC2 · Winter of Silence
+# BLACKWATER FALLS 404 — RC3 · The Town That Forgot
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -50,3 +50,6 @@ RC2: arte, interiores, colisiones y cámara. RC3: agendas y relaciones. RC4: ded
 - Mejora de detalles de edificios, nieve en los arcenes, materiales, vehículo, personaje y cámara con comprobación de obstáculos.
 - Las partidas RC1 conservan su formato; al guardar dentro de un edificio se conserva la posición exterior y al continuar se vuelve a la entrada. El minimapa sigue mostrando el exterior.
 - Pendiente: inspección visual real GPU/CPU, prueba manual de todos los interiores, mando físico y rendimiento. No se ha ejecutado REA.
+
+## RC3 — The Town That Forgot
+35 habitantes con nombre, ocupación, vínculos y agendas vespertinas. Sus rutas exteriores se calculan sobre una cuadrícula con comprobación de obstáculos; los interiores siguen siendo instancias sin residentes simulados. T o Expediente > Censo permite revisar habitantes, entrevistas, testimonios contradictorios y seguir a un testigo conocido en el mapa. F abre conversaciones; preguntar por la noche registra la coartada y cambia la confianza una sola vez. Señalar una discrepancia reduce la confianza una sola vez. No se penaliza la campaña principal por estas decisiones. A las 23:17 y 23:30 desaparecen dos personajes secundarios y se incorporan incidencias al censo. Esc > Esperar 15 min permite avanzar el reloj; nunca supera las 23:59 del día 1. Las partidas RC1/RC2 se cargan sin perder pistas ni posición. Los testimonios son intencionadamente contradictorios, no evidencias verificadas; la deducción narrativa avanzada corresponde a RC4.
