@@ -1,0 +1,45 @@
+# BLACKWATER FALLS 404 — RC1
+
+**La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
+
+## Jugar
+
+No se necesitan dependencias npm ni servicios externos. Descomprime el ZIP. En Linux, ejecuta `./start-linux.sh` (o `bash start-linux.sh`). En Windows, ejecuta `start-windows.bat` con Python 3 instalado. Abre <http://localhost:8080/>. Alternativa: desde la carpeta del juego, `python3 -m http.server 8080 --bind 127.0.0.1` (Windows: `py -3 -m http.server 8080 --bind 127.0.0.1`). No abrir `index.html` directamente: los módulos ES requieren un servidor HTTP.
+
+- WASD: movimiento / conducción. Q/E o flechas izquierda/derecha: giro; W/S o flechas arriba/abajo: avanzar/retroceder.
+- F: interactuar; V: entrar/salir del coche; H: luces; M: mapa; J: expediente; Esc: pausa.
+- Mando: stick izquierdo, stick derecho X, A, Y, View y Menu. Controles táctiles visibles con puntero grueso. Pendiente de validar con hardware real.
+- Sigue el objetivo dorado. El coche se indica en naranja. Interactúa cerca de la entrada de la gasolinera para repostar.
+- Guardado local automático y manual; el botón de nueva investigación solicita confirmación si existe una partida. No hay cuentas ni telemetría.
+
+## Publicar en GitHub Pages
+
+Crea un repositorio público vacío `BLACKWATER-FALLS-404` desde <https://github.com/new>. En la carpeta del juego:
+
+```bash
+git init -b main
+git add .
+git commit -m "feat: initial playable Blackwater Falls RC1"
+git remote add origin https://github.com/ivan7800/BLACKWATER-FALLS-404.git
+git push -u origin main
+```
+
+Si el repositorio ya tiene contenido, clónalo y añade los archivos en una rama; revisa diferencias antes de fusionar, sin force push. En Settings > Pages > Build and deployment selecciona GitHub Actions. El workflow Pages ejecuta las pruebas y despliega solo los archivos del juego. Comprueba el resultado de Actions y la URL que publica GitHub. URL prevista (no verificada): `https://ivan7800.github.io/BLACKWATER-FALLS-404/`.
+
+## RC1: alcance real
+
+Motor WebGL 1 original y fallback de proyección 3D Canvas 2D por CPU, escenario exterior de 310 × 310 unidades, 12 edificios/localizaciones, 5 habitantes con movimiento temporal, vehículo, combustible, iluminación, nieve y reloj, minimapa, expediente, cinco evidencias y dos desenlaces del capítulo I. Música ambiental mínima sintetizada, no banda sonora completa. Edificios interactivos desde la puerta; no hay interiores navegables. Los árboles y elementos decorativos no tienen colisión individual. Física arcade y cámara simple. La campaña completa de siete días, 35 habitantes, seis finales, arte premium, accesibilidad ampliada y demás sistemas de la propuesta inicial siguen pendientes.
+
+### Validación
+
+`npm test` (Node 20+), `node --check src/main.js`, `node --check src/render.js`, `node --check sw.js`.
+
+`tests/browser.py` es un smoke test opcional con Python Playwright y Chromium (variable `CHROMIUM` para ruta). Inyecta los mismos módulos en un documento local, con fixtures de posición solo durante las pruebas, sin alterar el juego publicado. No prueba HTTP, PWA ni el guardado real del navegador cuando el origen es opaco; no sustituye una partida física completa. El navegador aislado bloqueó HTTP local y WebGL no estaba disponible; el recorrido UI se ejecutó en Canvas CPU. El motor WebGL, offline PWA, rendimiento GPU, controles móviles y mando quedan pendientes de validación real.
+
+### Procedencia
+
+Implementación original, inspirada en mecánicas generales de aventuras de investigación de finales de los 90. No incluye ROM, binario, gráficos, audio ni textos de Mizzurna Falls. No se ha analizado ni ejecutado el original. REA fue consultado documentalmente; el CLI no estaba disponible y la versión local de Node no cumple su mínimo documentado (22.19 para Node 22). Se usaron pruebas Node y Chromium, no REA.
+
+### Siguientes etapas
+
+RC2: arte, interiores, colisiones y cámara. RC3: agendas y relaciones. RC4: deducción no lineal. RC5: campaña de siete días. RC6+: terror, audio, finales, optimización, accesibilidad y aceptación.

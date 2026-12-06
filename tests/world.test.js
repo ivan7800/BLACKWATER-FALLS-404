@@ -1,0 +1,11 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {fresh,loadState,places,entry,blocked,move,collect,nextClue,clues,npcs,npcPosition,formatTime} from '../src/world.js';
+test('valid spawn and car',()=>{let s=fresh();assert.equal(blocked(s.player.x,s.player.z),false);assert.equal(blocked(s.car.x,s.car.z,1.5),false);});
+test('all investigation entrances are walkable',()=>{for(const p of places){let q=entry(p);assert.equal(blocked(q.x,q.z),false,p.id);}});
+test('clues follow order and duplicates fail',()=>{let s=fresh();assert.equal(collect(s,'signal'),false);for(const c of clues){assert.equal(nextClue(s).id,c.id);assert.equal(collect(s,c.id),true);assert.equal(collect(s,c.id),false);}assert.equal(nextClue(s),null);});
+test('save round trip',()=>{let s=fresh();collect(s,'tape');assert.deepEqual(loadState(JSON.stringify(s)),s);});
+test('invalid save rejected',()=>{for(const v of ['bad','null','{}',JSON.stringify({...fresh(),player:{x:999,z:0,heading:0}})])assert.equal(loadState(v),null);});
+test('save sanitizes out-of-sequence clues',()=>{let s=fresh();s.clues=['tape','signal'];s.fuel=1000;s.ending='broadcast';let v=loadState(JSON.stringify(s));assert.deepEqual(v.clues,['tape']);assert.equal(v.fuel,100);assert.equal(v.ending,null);});
+test('collision prevents entry into buildings and out of bounds',()=>{let p=places[0],o=entry(p);move(o,0,-3);assert.equal(o.z,entry(p).z);assert.equal(blocked(156,0),true);});
+test('NPC positions change with time and stay finite',()=>{for(const n of npcs){let a=npcPosition(n,1120),b=npcPosition(n,1170);assert.notDeepEqual(a,b);assert.ok(Number.isFinite(a.x)&&Number.isFinite(b.z));}});
+test('time format',()=>{assert.equal(formatTime(1120),'18:40');assert.equal(formatTime(1439),'23:59');});
+test('both valid endings survive save',()=>{for(const ending of ['broadcast','silence']){let s=fresh();for(const c of clues)collect(s,c.id);s.ending=ending;assert.equal(loadState(JSON.stringify(s)).ending,ending);}});
