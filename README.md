@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC5 · Seven Days of Darkness
+# BLACKWATER FALLS 404 — RC6 · Beyond the Frequency
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -59,3 +59,6 @@ La investigación principal deja de ser lineal: motel, diner y comisaría son ac
 
 ## RC5 — Seven Days of Darkness
 La historia continúa del 25 al 31 de diciembre. C o J > Diario de campaña muestra los capítulos accesibles, sus tres documentos diarios y decisiones. Tras resolver el primer día, el botón Comenzar día 2 inicia la continuación; cada día requiere sus tres documentos y una elección para avanzar. Las desapariciones de Noel e Isaac persisten. Las 18 nuevas evidencias se encuentran en las localizaciones existentes, en puerta o mesa del interior. Cuatro desenlaces de campaña dependen de elecciones acumuladas. No se han añadido escenarios nuevos ni IA diaria específica; las agendas exteriores se repiten con los desaparecidos excluidos. El reloj sigue limitado a la franja nocturna y cambiar de día requiere una decisión, no la medianoche. Guardados RC1–RC4 compatibles.
+
+## RC6 — Beyond the Frequency
+Una anomalía por noche, siete observaciones opcionales, figuras y distorsiones geométricas originales en ambos renderizadores, bruma progresiva, cordura limitada a 15–100 y recuperación en interiores y zonas seguras. X documenta anomalías o abre su archivo; también disponible en el expediente y en mando X. La distorsión del día 6 permite regresar voluntariamente al cruce una vez; nunca bloquea la campaña. Ajustes permite desactivar la viñeta y la oscilación de las figuras. La cordura no causa muerte ni impide recoger pistas. Las apariciones son fenómenos estáticos/ambientales, no enemigos con IA de combate. Persistencia compatible con RC1–RC5.

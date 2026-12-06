@@ -1,4 +1,4 @@
-export const VERSION='1.0.0-rc.5';
+export const VERSION='1.0.0-rc.6';
 export const BOUNDS=155;
 export const places=[
 {id:'motel',name:'Motel Pine Rest',x:-18,z:18,w:20,d:9,h:6,color:[.35,.27,.22],clue:'tape',label:'MOTEL'},
@@ -146,7 +146,7 @@ export const entry=p=>({x:p.x,z:p.z+p.d/2+2});
 export const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 
-export function fresh(){return {version:1,player:{x:-7,z:32,heading:-.97},car:{x:-6,z:27,heading:0},driving:false,minute:1120,fuel:100,clues:[],investigationVersion:2,extras:[],deductions:[],guided:false,talked:[],social:{},tracked:null,lights:true,ending:null,day:1,caseFiles:[],choices:[],campaignEnding:null};}
+export function fresh(){return {version:1,player:{x:-7,z:32,heading:-.97},car:{x:-6,z:27,heading:0},driving:false,minute:1120,fuel:100,clues:[],investigationVersion:2,extras:[],deductions:[],guided:false,talked:[],social:{},tracked:null,lights:true,ending:null,day:1,caseFiles:[],choices:[],campaignEnding:null,sanity:100,anomalyLog:[],roadLoops:0};}
 
 export const extraClues=[
  {id:'ledger',place:'store',title:'Libro de entregas',kind:'DOCUMENTO',detail:'25 DIC · Evelyn Mercer · paquete 97. La casilla de entrega está en blanco. La firma de recepción fue tachada.',hint:'La tienda general conserva el libro de entregas.'},
@@ -193,7 +193,7 @@ export function normalizeInvestigation(f,s){
 
 export function blocked(x,z,r=.55){return Math.abs(x)>BOUNDS-r||Math.abs(z)>BOUNDS-r||places.some(p=>Math.abs(x-p.x)<p.w/2+r&&Math.abs(z-p.z)<p.d/2+r)||((x-112)**2+(z-100)**2<23**2);}
 export function move(o,dx,dz,r=.55){if(!blocked(o.x+dx,o.z,r))o.x+=dx;if(!blocked(o.x,o.z+dz,r))o.z+=dz;}
-export function loadState(raw){try{const s=JSON.parse(raw);if(!s||s.version!==1||!Array.isArray(s.clues)||!Array.isArray(s.talked))return null;const f=fresh();for(const k of ['player','car']){const p=s[k];if(!p||![p.x,p.z,p.heading].every(Number.isFinite)||blocked(p.x,p.z,k==='car'?1.5:.55))return null;f[k]={x:p.x,z:p.z,heading:p.heading};}f.minute=Number.isFinite(s.minute)?clamp(s.minute,1120,1439):1120;f.fuel=Number.isFinite(s.fuel)?clamp(s.fuel,0,100):100;f.driving=s.driving===true;f.lights=s.lights!==false;normalizeInvestigation(f,s);f.talked=npcs.filter(n=>s.talked.includes(n.id)).map(n=>n.id);for(const n of npcs){const a=s.social?.[n.id];if(!a||!Array.isArray(a.topics))continue;const topics=['intro','alibi','press'].filter(k=>a.topics.includes(k));if(!topics.includes('alibi')&&topics.includes('press'))topics.splice(topics.indexOf('press'),1);if(topics.length){f.social[n.id]={topics,trust:clamp(topics.reduce((v,k)=>v+(k==='press'?-1:1),0),-2,2)};if(!f.talked.includes(n.id))f.talked.push(n.id);}}f.tracked=f.talked.includes(s.tracked)&&!absent(npcs.find(n=>n.id===s.tracked),f.minute)?s.tracked:null;f.ending=chapterReady(f)&&['broadcast','silence'].includes(s.ending)?s.ending:null;normalizeCampaign(f,s);f.minute=Number.isFinite(s.minute)?clamp(s.minute,1120,1439):1120;f.driving=s.driving===true;f.tracked=f.talked.includes(s.tracked)&&!absent(npcs.find(n=>n.id===s.tracked),f.minute,f.day)?s.tracked:null;return f;}catch{return null;}}
+export function loadState(raw){try{const s=JSON.parse(raw);if(!s||s.version!==1||!Array.isArray(s.clues)||!Array.isArray(s.talked))return null;const f=fresh();for(const k of ['player','car']){const p=s[k];if(!p||![p.x,p.z,p.heading].every(Number.isFinite)||blocked(p.x,p.z,k==='car'?1.5:.55))return null;f[k]={x:p.x,z:p.z,heading:p.heading};}f.minute=Number.isFinite(s.minute)?clamp(s.minute,1120,1439):1120;f.fuel=Number.isFinite(s.fuel)?clamp(s.fuel,0,100):100;f.driving=s.driving===true;f.lights=s.lights!==false;normalizeInvestigation(f,s);f.talked=npcs.filter(n=>s.talked.includes(n.id)).map(n=>n.id);for(const n of npcs){const a=s.social?.[n.id];if(!a||!Array.isArray(a.topics))continue;const topics=['intro','alibi','press'].filter(k=>a.topics.includes(k));if(!topics.includes('alibi')&&topics.includes('press'))topics.splice(topics.indexOf('press'),1);if(topics.length){f.social[n.id]={topics,trust:clamp(topics.reduce((v,k)=>v+(k==='press'?-1:1),0),-2,2)};if(!f.talked.includes(n.id))f.talked.push(n.id);}}f.tracked=f.talked.includes(s.tracked)&&!absent(npcs.find(n=>n.id===s.tracked),f.minute)?s.tracked:null;f.ending=chapterReady(f)&&['broadcast','silence'].includes(s.ending)?s.ending:null;normalizeCampaign(f,s);f.minute=Number.isFinite(s.minute)?clamp(s.minute,1120,1439):1120;f.driving=s.driving===true;f.tracked=f.talked.includes(s.tracked)&&!absent(npcs.find(n=>n.id===s.tracked),f.minute,f.day)?s.tracked:null;normalizeHorror(f,s);return f;}catch{return null;}}
 
 export const chapters=[
  {day:2,title:'Los nombres que faltan',intro:'En la recepción del motel hay una llave sin habitación. Mara recuerda a Noel, pero su nombre ha desaparecido de todas las listas.',files:[
@@ -233,7 +233,7 @@ export const dailyReady=s=>!!currentChapter(s)&&chapterFiles(s).length===0;
 export function collectCase(s,id,place){const f=chapterFiles(s).find(f=>f[0]===id&&f[1]===place);if(!f||s.campaignEnding)return false;s.caseFiles.push(id);s.caseFiles.sort((a,b)=>chapters.flatMap(c=>c.files).findIndex(f=>f[0]===a)-chapters.flatMap(c=>c.files).findIndex(f=>f[0]===b));return true;}
 export function campaignResult(s){if(s.day!==7||!dailyReady(s)||s.choices.length!==6)return null;const p=new Map(s.choices.map(c=>[c.day,c.choice]));if(p.get(7)==='remember')return p.get(2)==='share'&&p.get(6)==='rescue'?'memory':'echo';return p.get(3)==='tower'&&p.get(6)==='isolate'?'escape':'silence';}
 export function chooseDay(s,id){const c=currentChapter(s);if(!c||!dailyReady(s)||s.campaignEnding||s.choices.some(x=>x.day===s.day)||!c.options.some(o=>o[0]===id))return false;s.choices.push({day:s.day,choice:id});if(s.day===7)s.campaignEnding=campaignResult(s);return true;}
-export function nextDay(s){if(s.day===1?!s.ending:!s.choices.some(c=>c.day===s.day))return false;if(s.day>=7||s.campaignEnding)return false;s.day++;s.minute=1120;s.driving=false;s.tracked=null;return true;}
+export function nextDay(s){if(s.day===1?!s.ending:!s.choices.some(c=>c.day===s.day))return false;if(s.day>=7||s.campaignEnding)return false;s.day++;recoverSanity(s);s.minute=1120;s.driving=false;s.tracked=null;return true;}
 export const campaignEndings={
  memory:['Los nombres permanecen','La lista circula entre los vecinos. Al amanecer, la habitación seis vuelve a tener puerta. Evelyn no regresa, pero nadie vuelve a negar que existió.'],
  echo:['La voz del invierno','La frecuencia conserva los nombres, pero nadie puede distinguir los recuerdos propios de los prestados. El valle sigue emitiendo.'],
@@ -293,3 +293,26 @@ export function cameraPosition(p,driving=false,room=null){
  }
  return [x,room?3.15:driving?4.7:3.7,z];
 }
+
+export const anomalies=[
+ {id:'shadow',day:1,x:-12,z:30,radius:12,title:'El huésped sin rostro',kind:'figure',detail:'Una figura permanece inmóvil bajo la nieve. Su sombra apunta hacia una luz que no existe.',cost:8},
+ {id:'echo',day:2,x:30,z:8,radius:15,title:'La voz sin boca',kind:'figure',detail:'La figura mueve la cabeza antes de que su voz llegue. Pronuncia el nombre de Noel, pero su cara permanece vacía.',cost:10},
+ {id:'lake',day:3,x:85,z:100,radius:15,title:'Nieve invertida',kind:'column',detail:'Los copos ascienden desde la orilla. Un reflejo permanece en el aire cuando apartas la mirada del lago.',cost:12},
+ {id:'clock',day:4,x:75,z:-1,radius:13,title:'El reloj inmóvil',kind:'ring',detail:'Durante un instante las agujas de todos los relojes coinciden en las 23:17.',cost:12},
+ {id:'borrowed',day:5,x:12,z:-93,radius:17,title:'La silueta prestada',kind:'figure',detail:'La silueta se parece a Evelyn, pero se deshace antes de que puedas distinguir su rostro.',cost:15},
+ {id:'loop',day:6,x:0,z:-135,radius:16,title:'El camino repetido',kind:'ring',detail:'El mismo poste aparece dos veces. Si cruzas voluntariamente la distorsión regresarás al cruce del pueblo.',cost:14},
+ {id:'threshold',day:7,x:8,z:-96,radius:18,title:'El umbral de KBF-97',kind:'column',detail:'Una columna de oscuridad atraviesa la nieve. Los tres pulsos parecen llegar desde todas las direcciones.',cost:18}
+];
+export const horrorWeather=['NIEVE · −4 °C','BRUMA · −5 °C','NIEVE INVERSA · −6 °C','NIEBLA · −7 °C','VENTISCA · −8 °C','NIEBLA DENSA · −9 °C','NOCHE INMÓVIL · −10 °C'];
+export function activeAnomalies(s){return anomalies.filter(a=>a.day===s.day&&!s.campaignEnding);}
+export function nearbyAnomaly(s,p){return activeAnomalies(s).find(a=>dist(a,p)<=a.radius)||null;}
+export function observeAnomaly(s,id,p){const a=activeAnomalies(s).find(a=>a.id===id);if(!a||s.anomalyLog.includes(id)||s.driving||dist(a,p)>a.radius)return false;s.anomalyLog.push(id);s.sanity=clamp(s.sanity-a.cost,15,100);return true;}
+export function safeHorror(s,p,indoors=false){return indoors||(!nearbyAnomaly(s,p)&&s.lights&&!s.driving&&places.some(q=>['motel','diner','church'].includes(q.id)&&dist(p,entry(q))<8));}
+export function horrorTick(s,dt,p,indoors=false){
+ if(!Number.isFinite(dt)||dt<=0||s.campaignEnding)return;
+ const a=indoors?null:nearbyAnomaly(s,p),delta=a?-(s.lights?.38:1.1)*(1+s.day*.12):safeHorror(s,p,indoors)?1.8:0;
+ s.sanity=clamp(s.sanity+delta*Math.min(dt,.25),15,100);
+}
+export function recoverSanity(s){s.sanity=clamp(s.sanity+25,15,100);}
+export function crossLoop(s){const a=activeAnomalies(s).find(q=>q.id==='loop'),p=s.driving?s.car:s.player;if(!a||dist(a,p)>a.radius||s.roadLoops>=1)return false;const target={x:0,z:-10,heading:Math.PI};if(blocked(target.x,target.z,s.driving?1.5:.55))return false;Object.assign(p,target);s.roadLoops++;s.sanity=clamp(s.sanity-10,15,100);return true;}
+export function normalizeHorror(f,s){f.sanity=Number.isFinite(s.sanity)?clamp(s.sanity,15,100):100;f.anomalyLog=anomalies.filter(a=>a.day<=f.day&&Array.isArray(s.anomalyLog)&&s.anomalyLog.includes(a.id)).map(a=>a.id);f.roadLoops=f.day>=6&&s.roadLoops===1?1:0;}
