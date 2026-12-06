@@ -18,6 +18,21 @@ try:
         p.set_default_timeout(20000)
         errors=[]
         p.on('pageerror', lambda e: errors.append(str(e)))
+        # Apply the fixture in the next document, after the previous page's
+        # visibilitychange autosave and before the game reads localStorage.
+        p.add_init_script("""() => {
+            try {
+                const fixture=sessionStorage.getItem('qa-next-exterior');
+                if(!fixture)return;
+                sessionStorage.removeItem('qa-next-exterior');
+                const key='blackwater404-save-v1';
+                const state=JSON.parse(localStorage.getItem(key));
+                const [x,z]=JSON.parse(fixture);
+                state.player={x,z,heading:0};
+                state.driving=false;
+                localStorage.setItem(key,JSON.stringify(state));
+            } catch(e) { console.error('QA fixture:',e); }
+        }""")
         p.goto(url)
         expect(p.locator('#newGame')).to_be_visible()
         p.locator('#newGame').click()
@@ -26,10 +41,11 @@ try:
         def saved():
             return p.evaluate("JSON.parse(localStorage.getItem('blackwater404-save-v1'))")
         def go_to(x,z):
-            p.evaluate("""([x,z])=>{const key='blackwater404-save-v1';const s=JSON.parse(localStorage.getItem(key));s.player={x,z,heading:0};s.driving=false;localStorage.setItem(key,JSON.stringify(s));}""",[x,z])
+            p.evaluate("coords=>sessionStorage.setItem('qa-next-exterior',JSON.stringify(coords))",[x,z])
             p.reload()
             p.locator('#continueGame').click()
             expect(p.locator('#hud')).to_be_visible()
+            assert saved()['player']['x']==x and saved()['player']['z']==z, saved()['player']
         def collect_at(x,z,id):
             go_to(x,z)
             p.keyboard.press('f')
