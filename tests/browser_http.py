@@ -140,6 +140,30 @@ try:
                 expect(p.locator('#modalKicker')).to_have_text('EVIDENCIA / DÍA '+str(day))
                 p.get_by_role('button',name='Archivar evidencia').click()
                 assert id in saved()['caseFiles']
+            if day==2:
+                p.get_by_role('button',name='Seguir investigando').click()
+                go_to(-18,24.5)
+                # Continuing a completed daily case restores its decision dialog.
+                expect(p.locator('#modalKicker')).to_have_text('DECISIÓN / DÍA 2')
+                p.get_by_role('button',name='Seguir investigando').click()
+                p.keyboard.press('i')
+                expect(p.locator('#mode')).to_have_text('INTERIOR')
+                p.keyboard.down('w')
+                try:
+                    p.wait_for_function("document.getElementById('prompt').textContent.includes('EXAMINAR MESA')",timeout=30000)
+                finally:
+                    p.keyboard.up('w')
+                p.keyboard.press('f')
+                expect(p.locator('#modalKicker')).to_have_text('ARCHIVO OCULTO')
+                p.get_by_role('button',name='Archivar hallazgo').click()
+                assert 'key' in saved()['secrets']
+                p.keyboard.press('i')
+                p.keyboard.press('u')
+                expect(p.locator('#modalTitle')).to_have_text('Archivo de los olvidados')
+                expect(p.locator('#modalBody')).to_contain_text('1/12')
+                p.get_by_role('button',name='Volver',exact=True).click()
+                p.keyboard.press('c')
+                p.get_by_role('button',name='Continuar capítulo').click()
             p.get_by_role('button',name=decisions[day-2]).click()
             if day<7:
                 p.get_by_role('button',name='Comenzar día '+str(day+1)).click()

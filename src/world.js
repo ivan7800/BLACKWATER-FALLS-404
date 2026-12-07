@@ -1,4 +1,4 @@
-export const VERSION='1.0.0-rc.7';
+export const VERSION='1.0.0-rc.8';
 export const BOUNDS=155;
 export const places=[
 {id:'motel',name:'Motel Pine Rest',x:-18,z:18,w:20,d:9,h:6,color:[.35,.27,.22],clue:'tape',label:'MOTEL'},
@@ -146,7 +146,7 @@ export const entry=p=>({x:p.x,z:p.z+p.d/2+2});
 export const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 
-export function fresh(){return {version:1,player:{x:-7,z:32,heading:-.97},car:{x:-6,z:27,heading:0},driving:false,minute:1120,fuel:100,clues:[],investigationVersion:2,extras:[],deductions:[],guided:false,talked:[],social:{},tracked:null,lights:true,ending:null,day:1,caseFiles:[],choices:[],campaignEnding:null,sanity:100,anomalyLog:[],roadLoops:0};}
+export function fresh(){return {version:1,player:{x:-7,z:32,heading:-.97},car:{x:-6,z:27,heading:0},driving:false,minute:1120,fuel:100,clues:[],investigationVersion:2,extras:[],deductions:[],guided:false,talked:[],social:{},tracked:null,lights:true,ending:null,day:1,caseFiles:[],choices:[],campaignEnding:null,sanity:100,anomalyLog:[],roadLoops:0,secrets:[],sideCases:[]};}
 
 export const extraClues=[
  {id:'ledger',place:'store',title:'Libro de entregas',kind:'DOCUMENTO',detail:'25 DIC · Evelyn Mercer · paquete 97. La casilla de entrega está en blanco. La firma de recepción fue tachada.',hint:'La tienda general conserva el libro de entregas.'},
@@ -193,7 +193,7 @@ export function normalizeInvestigation(f,s){
 
 export function blocked(x,z,r=.55){return Math.abs(x)>BOUNDS-r||Math.abs(z)>BOUNDS-r||places.some(p=>Math.abs(x-p.x)<p.w/2+r&&Math.abs(z-p.z)<p.d/2+r)||((x-112)**2+(z-100)**2<23**2);}
 export function move(o,dx,dz,r=.55){if(!blocked(o.x+dx,o.z,r))o.x+=dx;if(!blocked(o.x,o.z+dz,r))o.z+=dz;}
-export function loadState(raw){try{const s=JSON.parse(raw);if(!s||s.version!==1||!Array.isArray(s.clues)||!Array.isArray(s.talked))return null;const f=fresh();for(const k of ['player','car']){const p=s[k];if(!p||![p.x,p.z,p.heading].every(Number.isFinite)||blocked(p.x,p.z,k==='car'?1.5:.55))return null;f[k]={x:p.x,z:p.z,heading:p.heading};}f.minute=Number.isFinite(s.minute)?clamp(s.minute,1120,1439):1120;f.fuel=Number.isFinite(s.fuel)?clamp(s.fuel,0,100):100;f.driving=s.driving===true;f.lights=s.lights!==false;normalizeInvestigation(f,s);f.talked=npcs.filter(n=>s.talked.includes(n.id)).map(n=>n.id);for(const n of npcs){const a=s.social?.[n.id];if(!a||!Array.isArray(a.topics))continue;const topics=['intro','alibi','press'].filter(k=>a.topics.includes(k));if(!topics.includes('alibi')&&topics.includes('press'))topics.splice(topics.indexOf('press'),1);if(topics.length){f.social[n.id]={topics,trust:clamp(topics.reduce((v,k)=>v+(k==='press'?-1:1),0),-2,2)};if(!f.talked.includes(n.id))f.talked.push(n.id);}}f.tracked=f.talked.includes(s.tracked)&&!absent(npcs.find(n=>n.id===s.tracked),f.minute)?s.tracked:null;f.ending=chapterReady(f)&&['broadcast','silence'].includes(s.ending)?s.ending:null;normalizeCampaign(f,s);f.minute=Number.isFinite(s.minute)?clamp(s.minute,1120,1439):1120;f.driving=s.driving===true;f.tracked=f.talked.includes(s.tracked)&&!absent(npcs.find(n=>n.id===s.tracked),f.minute,f.day)?s.tracked:null;normalizeHorror(f,s);return f;}catch{return null;}}
+export function loadState(raw){try{const s=JSON.parse(raw);if(!s||s.version!==1||!Array.isArray(s.clues)||!Array.isArray(s.talked))return null;const f=fresh();for(const k of ['player','car']){const p=s[k];if(!p||![p.x,p.z,p.heading].every(Number.isFinite)||blocked(p.x,p.z,k==='car'?1.5:.55))return null;f[k]={x:p.x,z:p.z,heading:p.heading};}f.minute=Number.isFinite(s.minute)?clamp(s.minute,1120,1439):1120;f.fuel=Number.isFinite(s.fuel)?clamp(s.fuel,0,100):100;f.driving=s.driving===true;f.lights=s.lights!==false;normalizeInvestigation(f,s);f.talked=npcs.filter(n=>s.talked.includes(n.id)).map(n=>n.id);for(const n of npcs){const a=s.social?.[n.id];if(!a||!Array.isArray(a.topics))continue;const topics=['intro','alibi','press'].filter(k=>a.topics.includes(k));if(!topics.includes('alibi')&&topics.includes('press'))topics.splice(topics.indexOf('press'),1);if(topics.length){f.social[n.id]={topics,trust:clamp(topics.reduce((v,k)=>v+(k==='press'?-1:1),0),-2,2)};if(!f.talked.includes(n.id))f.talked.push(n.id);}}f.tracked=f.talked.includes(s.tracked)&&!absent(npcs.find(n=>n.id===s.tracked),f.minute)?s.tracked:null;f.ending=chapterReady(f)&&['broadcast','silence'].includes(s.ending)?s.ending:null;normalizeCampaign(f,s);f.minute=Number.isFinite(s.minute)?clamp(s.minute,1120,1439):1120;f.driving=s.driving===true;f.tracked=f.talked.includes(s.tracked)&&!absent(npcs.find(n=>n.id===s.tracked),f.minute,f.day)?s.tracked:null;normalizeHorror(f,s);if(f.day===1)normalizeSecrets(f,s);return f;}catch{return null;}}
 
 export const chapters=[
  {day:2,title:'Los nombres que faltan',intro:'En la recepción del motel hay una llave sin habitación. Mara recuerda a Noel, pero su nombre ha desaparecido de todas las listas.',files:[
@@ -231,14 +231,16 @@ export const currentChapter=s=>chapters.find(c=>c.day===s.day)||null;
 export const chapterFiles=s=>{const c=currentChapter(s);return c?c.files.filter(f=>!s.caseFiles.includes(f[0])):[];};
 export const dailyReady=s=>!!currentChapter(s)&&chapterFiles(s).length===0;
 export function collectCase(s,id,place){const f=chapterFiles(s).find(f=>f[0]===id&&f[1]===place);if(!f||s.campaignEnding)return false;s.caseFiles.push(id);s.caseFiles.sort((a,b)=>chapters.flatMap(c=>c.files).findIndex(f=>f[0]===a)-chapters.flatMap(c=>c.files).findIndex(f=>f[0]===b));return true;}
-export function campaignResult(s){if(s.day!==7||!dailyReady(s)||s.choices.length!==6)return null;const p=new Map(s.choices.map(c=>[c.day,c.choice]));if(p.get(7)==='remember')return p.get(2)==='share'&&p.get(6)==='rescue'?'memory':'echo';return p.get(3)==='tower'&&p.get(6)==='isolate'?'escape':'silence';}
-export function chooseDay(s,id){const c=currentChapter(s);if(!c||!dailyReady(s)||s.campaignEnding||s.choices.some(x=>x.day===s.day)||!c.options.some(o=>o[0]===id))return false;s.choices.push({day:s.day,choice:id});if(s.day===7)s.campaignEnding=campaignResult(s);return true;}
+export function campaignResult(s){if(s.day!==7||!dailyReady(s)||s.choices.length!==6)return null;const p=new Map(s.choices.map(c=>[c.day,c.choice]));if(p.get(7)==='reconcile')return 'reconcile';if(p.get(7)==='release')return 'release';if(p.get(7)==='remember')return p.get(2)==='share'&&p.get(6)==='rescue'?'memory':'echo';return p.get(3)==='tower'&&p.get(6)==='isolate'?'escape':'silence';}
+export function chooseDay(s,id){const c=currentChapter(s);if(!c||!dailyReady(s)||s.campaignEnding||s.choices.some(x=>x.day===s.day)||![...c.options,...secretEndingOptions(s)].some(o=>o[0]===id))return false;s.choices.push({day:s.day,choice:id});if(s.day===7)s.campaignEnding=campaignResult(s);return true;}
 export function nextDay(s){if(s.day===1?!s.ending:!s.choices.some(c=>c.day===s.day))return false;if(s.day>=7||s.campaignEnding)return false;s.day++;recoverSanity(s);s.minute=1120;s.driving=false;s.tracked=null;return true;}
 export const campaignEndings={
  memory:['Los nombres permanecen','La lista circula entre los vecinos. Al amanecer, la habitación seis vuelve a tener puerta. Evelyn no regresa, pero nadie vuelve a negar que existió.'],
  echo:['La voz del invierno','La frecuencia conserva los nombres, pero nadie puede distinguir los recuerdos propios de los prestados. El valle sigue emitiendo.'],
  escape:['La carretera abierta','La red queda aislada. Por primera vez la carretera conduce fuera del valle. Daniel conserva el expediente y la última nota de Evelyn.'],
- silence:['La nieve sin memoria','La torre enmudece, pero los nombres que nadie protegió se borran lentamente. Daniel se marcha sin saber a quién ha dejado atrás.']
+ silence:['La nieve sin memoria','La torre enmudece, pero los nombres que nadie protegió se borran lentamente. Daniel se marcha sin saber a quién ha dejado atrás.'],
+ reconcile:['El recuerdo verdadero','Daniel pronuncia los nombres una última vez fuera del transmisor. La cinta queda en silencio. La historia de Evelyn permanece en manos de quienes la conocieron.'],
+ release:['El valle liberado','Los ramales se separan. Los vecinos salen juntos por la vía de mantenimiento. El archivo conserva cada nombre y ninguna voz responde desde la nieve.']
 };
 export function normalizeCampaign(f,s){
  if(!f.ending)return;
@@ -248,6 +250,7 @@ export function normalizeCampaign(f,s){
  if(!nextDay(f))break;
  const c=currentChapter(f);
  for(const file of c.files)if(ids.includes(file[0]))collectCase(f,file[0],file[1]);
+ normalizeSecrets(f,s);
  const choice=choices.find(x=>x&&x.day===f.day);
  if(choice)chooseDay(f,choice.choice);
  }
@@ -316,3 +319,28 @@ export function horrorTick(s,dt,p,indoors=false){
 export function recoverSanity(s){s.sanity=clamp(s.sanity+25,15,100);}
 export function crossLoop(s){const a=activeAnomalies(s).find(q=>q.id==='loop'),p=s.driving?s.car:s.player;if(!a||dist(a,p)>a.radius||s.roadLoops>=1)return false;const target={x:0,z:-10,heading:Math.PI};if(blocked(target.x,target.z,s.driving?1.5:.55))return false;Object.assign(p,target);s.roadLoops++;s.sanity=clamp(s.sanity-10,15,100);return true;}
 export function normalizeHorror(f,s){f.sanity=Number.isFinite(s.sanity)?clamp(s.sanity,15,100):100;f.anomalyLog=anomalies.filter(a=>a.day<=f.day&&Array.isArray(s.anomalyLog)&&s.anomalyLog.includes(a.id)).map(a=>a.id);f.roadLoops=f.day>=6&&s.roadLoops===1?1:0;}
+
+export const secretFiles=[
+ {id:'key',place:'motel',day:2,title:'Llave sin número',detail:'Detrás del registro hay una llave con las iniciales E.M. El metal está tibio. Pertenecía a la habitación seis.'},
+ {id:'noel',place:'diner',day:2,title:'La segunda estrofa',detail:'La hoja de Noel conserva una dedicatoria a su hermana y una coordenada de la orilla del lago.'},
+ {id:'glass',place:'cabin',day:3,title:'Cristal de la orilla',detail:'El cristal conserva un reflejo de dos personas aunque estés solo. El marco lleva la inscripción E.M.'},
+ {id:'negative',place:'observatory',day:3,title:'Negativo de 1979',detail:'La imagen contiene la torre antes de su construcción. Un punto oscuro coincide con la frecuencia de calibración.'},
+ {id:'ledger2',place:'house2',day:4,title:'Cuaderno de los Voss',detail:'Una nota marginal separa los nombres de las voces. La lista nunca debe transmitirse dos veces.'},
+ {id:'coil',place:'mill',day:4,title:'Bobina de calibración',detail:'Un componente aislado lleva tres marcas de fábrica. Coinciden con el patrón del casete.'},
+ {id:'postcard',place:'house1',day:5,title:'Postal sin remitente',detail:'Evelyn escribió una frase que nunca dijo en la grabación. Es una forma de reconocer una memoria auténtica.'},
+ {id:'relay',place:'station',day:5,title:'Relé de aislamiento',detail:'El componente permite separar la red de la torre de la red de suministro del valle.'},
+ {id:'rollcall',place:'church',day:6,title:'Lista de los ausentes',detail:'Los nombres de Noel e Isaac siguen escritos en el reverso de una página del himnario.'},
+ {id:'route',place:'sheriff',day:6,title:'Ruta de evacuación alternativa',detail:'El plano señala una vía de mantenimiento que no atraviesa el cruce repetido.'},
+ {id:'letter7',place:'cabin',day:7,title:'Carta que no fue enviada',detail:'Evelyn pide que Daniel conserve su historia sin intentar devolverla a una forma que ya no reconoce.'},
+ {id:'phase',place:'radio',day:7,title:'Diagrama de fase',detail:'El diagrama permite distinguir el pulso de calibración de la repetición de las voces.'}
+];
+export const sideMissions=[
+ {id:'evelyn-memory',title:'La memoria de Evelyn',need:['key','glass','postcard','letter7'],place:'cabin',day:7,reward:'Una forma de conservar la memoria de Evelyn sin repetir la llamada.'},
+ {id:'noel-song',title:'La canción que nadie recuerda',need:['noel','ledger2','rollcall'],place:'diner',day:6,reward:'Los nombres de Noel e Isaac quedan documentados.'},
+ {id:'quiet-network',title:'La red silenciosa',need:['negative','coil','relay','route','phase'],place:'radio',day:7,reward:'Un procedimiento alternativo de desconexión de la red.'}
+];
+export const availableSecrets=(s,place)=>secretFiles.filter(q=>q.day<=s.day&&q.place===place&&!s.secrets.includes(q.id)&&!s.campaignEnding);
+export function collectSecret(s,id,place){if(!availableSecrets(s,place).some(q=>q.id===id))return false;s.secrets.push(id);s.secrets.sort((a,b)=>secretFiles.findIndex(q=>q.id===a)-secretFiles.findIndex(q=>q.id===b));return true;}
+export function completeSideCase(s,id,place){const q=sideMissions.find(x=>x.id===id);if(!q||s.campaignEnding||q.place!==place||s.day<q.day||s.sideCases.includes(id)||!q.need.every(k=>s.secrets.includes(k)))return false;s.sideCases.push(id);s.sideCases.sort((a,b)=>sideMissions.findIndex(q=>q.id===a)-sideMissions.findIndex(q=>q.id===b));return true;}
+export function secretEndingOptions(s){if(s.day!==7||!dailyReady(s)||s.campaignEnding)return [];const out=[];if(s.sideCases.includes('evelyn-memory')&&s.sideCases.includes('noel-song')&&s.ending==='broadcast')out.push(['reconcile','Conservar los recuerdos sin volver a llamar','Los recuerdos quedan en el valle sin que la voz pueda apropiarse de ellos.']);if(s.sideCases.includes('quiet-network')&&s.sideCases.includes('noel-song')&&s.ending==='silence')out.push(['release','Desacoplar la red y liberar los nombres','La red se apaga sin borrar el registro de los ausentes.']);return out;}
+export function normalizeSecrets(f,s){const ids=Array.isArray(s.secrets)?s.secrets:[],cases=Array.isArray(s.sideCases)?s.sideCases:[];for(const q of secretFiles)if(q.day<=f.day&&ids.includes(q.id))collectSecret(f,q.id,q.place);for(const q of sideMissions)if(cases.includes(q.id))completeSideCase(f,q.id,q.place);}
