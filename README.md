@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC10 · Cinematic Edition
+# BLACKWATER FALLS 404 — RC13 · Living World
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -82,3 +82,6 @@ RC11 orientation hotfix: models now face actual movement in every direction, inc
 
 ## RC12 — Immersive First Person (integration candidate)
 Default first-person camera and P/R3 alternate perspective; horizontal FOV 70–110°, vertical mouse and stick look, explicit Pointer Lock capture button plus drag/touch fallback, optional bob and minimal HUD. Separate camera-space low-poly equipment/cockpit mesh in both renderers, 3D flashlight and adjustable focus. Progressive driving and analog triggers, normalized sticks, controller profiles, remapping, menu focus/scroll, haptics when supported and neutral reconnection gate. B or X near a door enters a room; B exits rooms; X near an anomaly documents it. A interacts with evidence. O or right d-pad equips existing items; RT uses equipment or accelerates when driving. Persistent preferences separate from save schema. No physical hardware certification. Four graphics profiles. Existing campaign unchanged.
+
+## RC13 — Living World
+All twelve existing interiors retain their original clue desk and entrance. Each now has a connected, separately themed annex with distinct dimensions, solid furniture, original low-poly objects, ambient inspectable detail, switchable interior lighting, and a live interior map. Press F/A near an object or switch; M/d-pad up opens the interior plan. The new ambient details are optional and do not change story gates or the save schema. WebGL and Canvas use shared room geometry and layout. Materials remain procedural, not photographed textures. Interior lights reset on re-entry. No physical acceptance claimed.
