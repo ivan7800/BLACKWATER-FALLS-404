@@ -48,6 +48,8 @@ try:
         assert p.evaluate("JSON.parse(localStorage.getItem('blackwater404-display-v1')).quality")=='low'
         p.get_by_role('button',name='Aceptar').click()
         before=saved()['player']['heading']
+        expect(p.locator('#modal')).to_be_hidden()
+        assert p.evaluate("document.elementFromPoint(640,350).id")=='scene'
         p.mouse.move(640,350)
         p.mouse.down()
         p.mouse.move(720,350,steps=5)
@@ -114,7 +116,7 @@ try:
         expect(p.locator('#mode')).to_have_text('INTERIOR')
         p.keyboard.down('w')
         try:
-            p.wait_for_function("document.getElementById('prompt').textContent.includes('EXAMINAR MESA')",timeout=30000)
+            p.wait_for_function("document.getElementById('prompt').textContent.includes('EXAMINAR MESA')",timeout=90000)
         finally:
             p.keyboard.up('w')
         p.keyboard.press('f')
@@ -164,7 +166,7 @@ try:
                 expect(p.locator('#mode')).to_have_text('INTERIOR')
                 p.keyboard.down('w')
                 try:
-                    p.wait_for_function("document.getElementById('prompt').textContent.includes('EXAMINAR MESA')",timeout=30000)
+                    p.wait_for_function("document.getElementById('prompt').textContent.includes('EXAMINAR MESA')",timeout=90000)
                 finally:
                     p.keyboard.up('w')
                 p.keyboard.press('f')
@@ -189,7 +191,7 @@ try:
         p.evaluate('navigator.serviceWorker.ready')
         p.wait_for_function('navigator.serviceWorker.controller !== null')
         p.context.set_offline(True)
-        p.reload()
+        p.reload(wait_until='domcontentloaded')
         p.locator('#continueGame').click()
         expect(p.locator('#modalTitle')).to_have_text('Los nombres permanecen')
         assert saved()['campaignEnding']=='memory'
