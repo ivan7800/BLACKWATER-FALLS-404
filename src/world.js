@@ -164,7 +164,7 @@ export function residentActivity(n,minute,day=1){
  if(phase.kind==='missing')return 'missing';
  if(phase.kind==='travel')return 'walk';
  if(day>=5&&n.offset%3===0)return 'uneasy';
- if(phase.kind==='work')return ['service','paper','tools','watch'][npcs.indexOf(n)%4];
+ if(phase.kind==='work'){if(['diner','motel','store'].includes(n.work))return 'service';if(['mill','station','radio'].includes(n.work))return 'tools';if(['sheriff','observatory'].includes(n.work))return 'paper';return 'watch';}
  if(phase.kind==='home')return 'rest';
  return n.offset%2?'talk':'rest';
 }
@@ -174,7 +174,7 @@ export function residentPresence(n,minute,day=1){
  return indoor?{...q,...indoor,worldX:q.x,worldZ:q.z,visible:false,walking:false,activity:residentActivity(n,minute,day)}:{...q,interior:null,worldX:q.x,worldZ:q.z,activity:residentActivity(n,minute,day)};
 }
 export function indoorResidents(id,minute,day=1){
- return npcs.map(n=>({n,pose:residentPresence(n,minute,day)})).filter(q=>q.pose.interior===id);
+ const assigned=indoorAssignments(minute,day);return npcs.filter(n=>assigned.get(n.id)?.interior===id).map(n=>({n,pose:residentPresence(n,minute,day)}));
 }
 export function nearbyResident(id,p,minute,day=1){
  return indoorResidents(id,minute,day).map(q=>({...q,d:dist(p,q.pose)})).filter(q=>q.d<2.1).sort((a,b)=>a.d-b.d)[0]||null;
