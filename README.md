@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC7 · Ghost Frequencies
+# BLACKWATER FALLS 404 — RC8 · The Forgotten Secrets
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -65,3 +65,6 @@ Una anomalía por noche, siete observaciones opcionales, figuras y distorsiones 
 
 ## RC7 — Ghost Frequencies
 Audio original procedural Web Audio: siete motivos musicales, mezcla adaptativa según cordura y proximidad paranormal, viento filtrado, motor, pasos, puertas y pulsos. R o botón RADIO abre KBF-97 (boletín textual y pulsos), KBF-101 (música sintetizada), banda vacía y apagado. Estéreo de interferencia orientado hacia la torre cuando se admite StereoPannerNode. Ajustes independientes de volumen general, música, ambiente, efectos y radio, persistidos fuera de la partida. No requiere archivos de audio, cuentas ni red. No contiene voces grabadas ni pistas comerciales. El navegador debe permitir Web Audio tras interacción; si no está disponible el juego sigue funcionando. La calidad acústica y el balance requieren escucha física.
+
+## RC8 — The Forgotten Secrets
+Doce documentos ocultos en interiores y tres investigaciones secundarias. Los documentos aparecen a partir de su día y pueden recuperarse hasta la decisión final. Entra con I, acércate a la mesa y pulsa F; si coincide con una prueba principal, archívala primero y vuelve a pulsar F. Las investigaciones se cierran examinando la mesa del lugar de entrega después de reunir los documentos. U o Expediente > Archivo de los olvidados muestra el progreso. Dos opciones finales alternativas aparecen únicamente al completar sus requisitos narrativos; cuatro finales anteriores siguen disponibles. Las partidas RC1–RC7 no pierden su desenlace. No se requieren secretos para terminar la campaña. 

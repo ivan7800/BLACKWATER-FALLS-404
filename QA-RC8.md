@@ -1,0 +1,2 @@
+# RC8 verification scope
+12 hidden documents, three optional investigations, two gated secret campaign endings, preservation of four regular endings, legacy save compatibility and no mandatory secrets. Node tests cover both secret paths and rejected forged states. HTTP browser test covers one hidden interior document and standard campaign. Physical GPU/audio acceptance and full secret-route browser playthrough remain separate. REA CLI not executed.
