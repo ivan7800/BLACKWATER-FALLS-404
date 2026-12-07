@@ -1,5 +1,5 @@
 
-const CACHE='blackwater-rc19-v1';
+const CACHE='blackwater-rc19-v2';
 const ASSETS=['./','./index.html','./style.css','./src/main.js','./src/world.js','./src/render.js','./src/audio.js','./src/characters.js','./src/camera.js','./src/gamepad.js','./src/interiors.js','./src/phenomena.js','./src/investigation.js','./src/soundscape.js','./src/presentation.js','./src/storage.js','./manifest.webmanifest','./icon.svg'];
 const scope=self.registration.scope,known=new Set(ASSETS.map(a=>new URL(a,scope).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(a=>new Request(new URL(a,scope),{cache:'reload'}))))));

@@ -4,8 +4,8 @@
 export const SAVE_KEY='blackwater404-save-v1',BACKUP_KEY='blackwater404-backup-v1',SNAPSHOT_KEY='blackwater404-snapshot-v1',MAX_SAVE_BYTES=262144;
 export function decodeSave(raw,validate){if(typeof raw!=='string'||raw.length>MAX_SAVE_BYTES)return null;try{return validate(raw)||null;}catch{return null;}}
 function read(storage,key){try{return storage.getItem(key);}catch{return null;}}
-export function saveStatus(storage,validate){const primary=decodeSave(read(storage,SAVE_KEY),validate),backup=decodeSave(read(storage,BACKUP_KEY),validate),snapshot=decodeSave(read(storage,SNAPSHOT_KEY),validate);return {primary,backup,snapshot,recovered:!primary&&!!backup};}
-export function readSave(storage,validate){return decodeSave(read(storage,SAVE_KEY),validate)||decodeSave(read(storage,BACKUP_KEY),validate);}
+export function saveStatus(storage,validate){const primary=decodeSave(read(storage,SAVE_KEY),validate),backup=decodeSave(read(storage,BACKUP_KEY),validate),snapshot=decodeSave(read(storage,SNAPSHOT_KEY),validate);return {primary,backup,snapshot,recovered:!primary&&!!(backup||snapshot)};}
+export function readSave(storage,validate){return decodeSave(read(storage,SAVE_KEY),validate)||decodeSave(read(storage,BACKUP_KEY),validate)||decodeSave(read(storage,SNAPSHOT_KEY),validate);}
 export function writeSave(storage,state,validate,{snapshot=false}={}){
  try{const raw=JSON.stringify(state);if(!decodeSave(raw,validate))return false;
  const previous=read(storage,SAVE_KEY);

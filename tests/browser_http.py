@@ -5,6 +5,7 @@ from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright, expect
 import json
+from time import monotonic, sleep
 
 root = Path(__file__).resolve().parents[1]
 server = ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
@@ -18,7 +19,19 @@ try:
         p.set_default_timeout(20000)
         errors=[]
         p.on('pageerror', lambda e: errors.append(str(e)))
+        def wait_until(expression,timeout=20000):
+            # Playwright wait_for_function compiles a string in page context,
+            # which strict CSP correctly rejects. Direct protocol evaluation of
+            # fixed test expressions does not require the page to enable eval.
+            deadline=monotonic()+timeout/1000
+            while monotonic()<deadline:
+                assert not errors, errors
+                if p.evaluate('() => Boolean('+expression+')'):
+                    return
+                sleep(.08)
+            raise AssertionError('Timed out waiting for '+expression+'; page errors: '+str(errors))
         p.goto(url)
+        assert p.evaluate("() => {try {window.eval('1+1');return false;}catch(e){return e.name==='EvalError';}}"), 'CSP must block page eval'
         expect(p.locator('#newGame')).to_be_visible()
         expect(p.locator('#saveCard')).to_contain_text('ARCHIVO NUEVO')
         p.locator('#creditsBtn').click()
@@ -65,7 +78,7 @@ try:
         go_to(0,60)
         p.keyboard.down('w')
         try:
-            p.wait_for_function("Number(document.getElementById('miniMap').dataset.z)<59.4",timeout=30000)
+            wait_until("Number(document.getElementById('miniMap').dataset.z)<59.4",timeout=30000)
         finally:
             p.keyboard.up('w')
         assert not errors, errors
@@ -122,7 +135,7 @@ try:
         go_to(0,60)
         p.evaluate("window.__pad.axes=[0,-1,.4,-.3]")
         try:
-            p.wait_for_function("Number(document.getElementById('miniMap').dataset.z)<59.7 && Number(document.getElementById('miniMap').dataset.heading)>0",timeout=30000)
+            wait_until("Number(document.getElementById('miniMap').dataset.z)<59.7 && Number(document.getElementById('miniMap').dataset.heading)>0",timeout=30000)
         finally:
             p.evaluate("window.__pad.axes=[0,0,0,0]")
         p.wait_for_timeout(300)
@@ -227,7 +240,7 @@ try:
         def walk_until(key,condition):
             p.keyboard.down(key)
             try:
-                p.wait_for_function(condition,timeout=90000)
+                wait_until(condition,timeout=90000)
             finally:
                 p.keyboard.up(key)
         # Meet a scheduled indoor resident at work using actual keyboard movement.
@@ -267,7 +280,7 @@ try:
         expect(p.locator('#mode')).to_have_text('INTERIOR')
         p.keyboard.down('w')
         try:
-            p.wait_for_function("document.getElementById('prompt').textContent.includes('EXAMINAR MESA')",timeout=90000)
+            wait_until("document.getElementById('prompt').textContent.includes('EXAMINAR MESA')",timeout=90000)
         finally:
             p.keyboard.up('w')
         p.keyboard.press('f')
@@ -340,7 +353,7 @@ try:
                 expect(p.locator('#mode')).to_have_text('INTERIOR')
                 p.keyboard.down('w')
                 try:
-                    p.wait_for_function("document.getElementById('prompt').textContent.includes('EXAMINAR MESA')",timeout=90000)
+                    wait_until("document.getElementById('prompt').textContent.includes('EXAMINAR MESA')",timeout=90000)
                 finally:
                     p.keyboard.up('w')
                 p.keyboard.press('f')
@@ -369,7 +382,7 @@ try:
         assert len(saved()['caseFiles'])==18
         # The installed service worker must serve a real offline reload.
         p.evaluate('navigator.serviceWorker.ready')
-        p.wait_for_function('navigator.serviceWorker.controller !== null')
+        wait_until('navigator.serviceWorker.controller !== null')
         p.context.set_offline(True)
         p.reload(wait_until='domcontentloaded')
         p.locator('#continueGame').click()
