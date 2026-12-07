@@ -41,6 +41,20 @@ try:
             expect(p.locator('#modalKicker')).to_have_text('EVIDENCIA INCORPORADA')
             p.get_by_role('button',name='Archivar evidencia').click()
             assert id in saved()['clues']
+        # Display settings and pointer control through real browser UI.
+        p.locator('#pauseBtn').click()
+        p.get_by_role('button',name='Ajustes',exact=True).click()
+        p.get_by_label('Resolución retro').select_option('low')
+        assert p.evaluate("JSON.parse(localStorage.getItem('blackwater404-display-v1')).quality")=='low'
+        p.get_by_role('button',name='Aceptar').click()
+        before=saved()['player']['heading']
+        p.mouse.move(640,350)
+        p.mouse.down()
+        p.mouse.move(720,350,steps=5)
+        p.mouse.up()
+        p.locator('#pauseBtn').click()
+        p.get_by_role('button',name='Guardar',exact=True).click()
+        assert saved()['player']['heading']!=before
         # Real Web Audio initialization, mixer persistence and radio controls.
         p.locator('#radioBtn').click()
         expect(p.locator('#modalTitle')).to_have_text('Radio del condado')
@@ -171,6 +185,15 @@ try:
                 expect(p.locator('#modalTitle')).to_have_text('Los nombres permanecen')
                 assert saved()['campaignEnding']=='memory'
         assert len(saved()['caseFiles'])==18
+        # The installed service worker must serve a real offline reload.
+        p.evaluate('navigator.serviceWorker.ready')
+        p.wait_for_function('navigator.serviceWorker.controller !== null')
+        p.context.set_offline(True)
+        p.reload()
+        p.locator('#continueGame').click()
+        expect(p.locator('#modalTitle')).to_have_text('Los nombres permanecen')
+        assert saved()['campaignEnding']=='memory'
+        p.context.set_offline(False)
         assert not errors, errors
         print('PASS: HTTP browser, nonlinear investigation, menu save protection, board wrong/right hypotheses, real interior movement, secondary archive, ending and persistence.')
         browser.close()

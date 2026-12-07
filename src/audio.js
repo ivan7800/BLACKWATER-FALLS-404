@@ -29,13 +29,13 @@ export function audioFrame({day=1,sanity=100,anomaly=false,indoors=false,driving
  radio:active&&station!==0?(driving?1:.25+.75*bound(1-distance/120,0,1)):0,pan:bound(pan,-1,1),score:active?(paused?.25:1)*(1-tension*.25):0};
 }
 export function createAudioEngine(settings=AUDIO_DEFAULTS,Context=globalThis.AudioContext||globalThis.webkitAudioContext){
- let cfg=normalizeAudio(settings),ctx=null,buses={},wind=null,engine=null,radioNoise=null,radioTone=null,radioPan=null,noise=null,nextBeat=0,beat=0,nextStep=0,currentDay=0,available=true;
+ let cfg=normalizeAudio(settings),ctx=null,buses={},wind=null,engine=null,radioNoise=null,radioTone=null,radioPan=null,noise=null,nextBeat=0,beat=0,nextStep=0,currentDay=0,available=true,hidden=false;
  const smooth=(p,v,t=.09)=>p.setTargetAtTime(v,ctx.currentTime,t);
  function noiseBuffer(){const b=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=b.getChannelData(0);let seed=404;for(let i=0;i<d.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;d[i]=seed/2147483648-1;}return b;}
  function bus(name,parent){let n=ctx.createGain();n.gain.value=0;n.connect(parent);buses[name]=n;return n;}
  function noiseLayer(parent,type,hz){let n=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();n.buffer=noise;n.loop=true;filter.type=type;filter.frequency.value=hz;gain.gain.value=0;n.connect(filter);filter.connect(gain);gain.connect(parent);n.start();return {gain,filter,source:n};}
  function drone(parent,type,hz){let o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=hz;g.gain.value=0;o.connect(g);g.connect(parent);o.start();return {o,g};}
- function apply(){if(!ctx)return;for(const k of ['music','ambient','effects','radio'])smooth(buses[k].gain,cfg[k]/100);smooth(buses.master.gain,cfg.enabled?cfg.master/100:0);}
+ function apply(){if(!ctx)return;for(const k of ['music','ambient','effects','radio'])smooth(buses[k].gain,cfg[k]/100);smooth(buses.master.gain,cfg.enabled&&!hidden?cfg.master/100:0);}
  function unlock(){if(!available)return false;try{
  if(!ctx){if(!Context){available=false;return false;}ctx=new Context();const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-16;limiter.ratio.value=8;limiter.connect(ctx.destination);const master=bus('master',limiter);for(const k of ['music','ambient','effects','radio'])bus(k,master);noise=noiseBuffer();wind=noiseLayer(buses.ambient,'lowpass',700);engine=drone(buses.effects,'triangle',43);radioPan=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();radioPan.connect(buses.radio);radioNoise=noiseLayer(radioPan,'bandpass',1350);radioTone=drone(radioPan,'sine',147);nextBeat=ctx.currentTime+.08;apply();}
  if(ctx.state==='suspended')ctx.resume().catch(()=>{});return true;
@@ -52,5 +52,5 @@ export function createAudioEngine(settings=AUDIO_DEFAULTS,Context=globalThis.Aud
  beat++;nextBeat+=tempo;}
  if(a.steps&&t>=nextStep){burst(.12,state.indoors?.055:.085,state.indoors?420:1100);nextStep=t+.36;}else if(!a.steps)nextStep=t;
  }
- return {unlock,tick,settings:()=>({...cfg}),configure(next){cfg=normalizeAudio(next);apply();},tone(hz=220){if(ctx)note(hz,ctx.currentTime,.3,.065,buses.effects,'triangle');},door(){burst(.28,.11,480);},pulses(){if(!unlock()||!cfg.enabled)return false;[180,220,180].forEach((hz,i)=>note(hz,ctx.currentTime+i*.38,.26,.08,buses.radio,'triangle'));return true;},status:()=>!available?'unavailable':ctx?.state||'locked',dispose(){if(ctx){ctx.close().catch(()=>{});ctx=null;}}};
+ return {unlock,tick,setHidden(value){hidden=!!value;apply();},settings:()=>({...cfg}),configure(next){cfg=normalizeAudio(next);apply();},tone(hz=220){if(ctx)note(hz,ctx.currentTime,.3,.065,buses.effects,'triangle');},door(){burst(.28,.11,480);},pulses(){if(!unlock()||!cfg.enabled)return false;[180,220,180].forEach((hz,i)=>note(hz,ctx.currentTime+i*.38,.26,.08,buses.radio,'triangle'));return true;},status:()=>!available?'unavailable':ctx?.state||'locked',dispose(){if(ctx){ctx.close().catch(()=>{});ctx=null;}}};
 }

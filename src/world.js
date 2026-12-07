@@ -1,4 +1,4 @@
-export const VERSION='1.0.0-rc.8';
+export const VERSION='1.0.0-rc.9';
 export const BOUNDS=155;
 export const places=[
 {id:'motel',name:'Motel Pine Rest',x:-18,z:18,w:20,d:9,h:6,color:[.35,.27,.22],clue:'tape',label:'MOTEL'},
@@ -233,7 +233,7 @@ export const dailyReady=s=>!!currentChapter(s)&&chapterFiles(s).length===0;
 export function collectCase(s,id,place){const f=chapterFiles(s).find(f=>f[0]===id&&f[1]===place);if(!f||s.campaignEnding)return false;s.caseFiles.push(id);s.caseFiles.sort((a,b)=>chapters.flatMap(c=>c.files).findIndex(f=>f[0]===a)-chapters.flatMap(c=>c.files).findIndex(f=>f[0]===b));return true;}
 export function campaignResult(s){if(s.day!==7||!dailyReady(s)||s.choices.length!==6)return null;const p=new Map(s.choices.map(c=>[c.day,c.choice]));if(p.get(7)==='reconcile')return 'reconcile';if(p.get(7)==='release')return 'release';if(p.get(7)==='remember')return p.get(2)==='share'&&p.get(6)==='rescue'?'memory':'echo';return p.get(3)==='tower'&&p.get(6)==='isolate'?'escape':'silence';}
 export function chooseDay(s,id){const c=currentChapter(s);if(!c||!dailyReady(s)||s.campaignEnding||s.choices.some(x=>x.day===s.day)||![...c.options,...secretEndingOptions(s)].some(o=>o[0]===id))return false;s.choices.push({day:s.day,choice:id});if(s.day===7)s.campaignEnding=campaignResult(s);return true;}
-export function nextDay(s){if(s.day===1?!s.ending:!s.choices.some(c=>c.day===s.day))return false;if(s.day>=7||s.campaignEnding)return false;s.day++;recoverSanity(s);s.minute=1120;s.driving=false;s.tracked=null;return true;}
+export function nextDay(s){if(s.day===1?!s.ending:!s.choices.some(c=>c.day===s.day))return false;if(s.day>=7||s.campaignEnding)return false;if(s.driving&&!exitVehicle(s))return false;s.day++;recoverSanity(s);s.minute=1120;s.driving=false;s.tracked=null;return true;}
 export const campaignEndings={
  memory:['Los nombres permanecen','La lista circula entre los vecinos. Al amanecer, la habitación seis vuelve a tener puerta. Evelyn no regresa, pero nadie vuelve a negar que existió.'],
  echo:['La voz del invierno','La frecuencia conserva los nombres, pero nadie puede distinguir los recuerdos propios de los prestados. El valle sigue emitiendo.'],
@@ -344,3 +344,16 @@ export function collectSecret(s,id,place){if(!availableSecrets(s,place).some(q=>
 export function completeSideCase(s,id,place){const q=sideMissions.find(x=>x.id===id);if(!q||s.campaignEnding||q.place!==place||s.day<q.day||s.sideCases.includes(id)||!q.need.every(k=>s.secrets.includes(k)))return false;s.sideCases.push(id);s.sideCases.sort((a,b)=>sideMissions.findIndex(q=>q.id===a)-sideMissions.findIndex(q=>q.id===b));return true;}
 export function secretEndingOptions(s){if(s.day!==7||!dailyReady(s)||s.campaignEnding)return [];const out=[];if(s.sideCases.includes('evelyn-memory')&&s.sideCases.includes('noel-song')&&s.ending==='broadcast')out.push(['reconcile','Conservar los recuerdos sin volver a llamar','Los recuerdos quedan en el valle sin que la voz pueda apropiarse de ellos.']);if(s.sideCases.includes('quiet-network')&&s.sideCases.includes('noel-song')&&s.ending==='silence')out.push(['release','Desacoplar la red y liberar los nombres','La red se apaga sin borrar el registro de los ausentes.']);return out;}
 export function normalizeSecrets(f,s){const ids=Array.isArray(s.secrets)?s.secrets:[],cases=Array.isArray(s.sideCases)?s.sideCases:[];for(const q of secretFiles)if(q.day<=f.day&&ids.includes(q.id))collectSecret(f,q.id,q.place);for(const q of sideMissions)if(cases.includes(q.id))completeSideCase(f,q.id,q.place);}
+
+export function exitVehicle(s){
+ if(!s.driving)return true;
+ const h=s.car.heading;
+ for(const d of [2.1,3.2,4.4,6]){
+  const choices=[{x:s.car.x+Math.cos(h)*d,z:s.car.z-Math.sin(h)*d},{x:s.car.x-Math.cos(h)*d,z:s.car.z+Math.sin(h)*d},{x:s.car.x+Math.sin(h)*(d+1.2),z:s.car.z-Math.cos(h)*(d+1.2)},{x:s.car.x-Math.sin(h)*(d+1.2),z:s.car.z+Math.cos(h)*(d+1.2)}];
+  const p=choices.find(q=>!blocked(q.x,q.z));if(p){s.player={...p,heading:h};s.driving=false;return true;}
+ }
+ return false;
+}
+export function normalizeDisplay(raw){return {quality:['classic','sharp','low'].includes(raw?.quality)?raw.quality:'classic',effects:raw?.effects!==false,mouse:raw?.mouse!==false};}
+export function gamepadEdges(previous,buttons){const current=Array.from(buttons||[],b=>!!b?.pressed);return {current,pressed:current.flatMap((on,i)=>on&&!previous[i]?[i]:[])};}
+export function simulationSteps(elapsed){if(!Number.isFinite(elapsed)||elapsed<=0)return [];const total=Math.min(.2,elapsed),n=Math.ceil(total/.05);return Array(n).fill(total/n);}
