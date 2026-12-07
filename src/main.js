@@ -148,8 +148,8 @@ function pollPad(){
  if(modal.open||!active){
   const root=modal.open?modal:$('start'),controls=[...root.querySelectorAll('button:not(:disabled),select,input:not(:disabled)')].filter(e=>e.getClientRects().length),focus=document.activeElement;
   if((i===9||i===1)&&modal.open){close();continue;}
-  if(i===12||i===13){const ix=controls.indexOf(focus);controls[(ix+(i===12?-1:1)+controls.length)%controls.length]?.focus();continue;}
-  if(i===0){if(controls.includes(focus)&&focus.tagName==='BUTTON')focus.click();else controls[0]?.focus();continue;}
+  if(i===12||i===13){const ix=controls.indexOf(focus);if(controls.length)controls[ix<0?(i===12?controls.length-1:0):(ix+(i===12?-1:1)+controls.length)%controls.length]?.focus();continue;}
+  if(i===0){if(controls.includes(focus)&&(focus.tagName==='BUTTON'||focus.type==='checkbox'))focus.click();else if(!controls.includes(focus))controls[0]?.focus();continue;}
   if((i===14||i===15)&&controls.includes(focus)){const delta=i===14?-1:1;if(focus.tagName==='SELECT'){focus.selectedIndex=Math.max(0,Math.min(focus.options.length-1,focus.selectedIndex+delta));focus.dispatchEvent(new Event('change',{bubbles:true}));}else if(focus.type==='range'){focus.value=String(Number(focus.value)+delta*5);focus.dispatchEvent(new Event('input',{bubbles:true}));}}
  }else{const k={0:'f',3:'v',8:'m',9:'escape',1:'i',2:'x',4:'j',5:'r'}[i];if(k)action(k);}
  }
