@@ -41,6 +41,19 @@ try:
             expect(p.locator('#modalKicker')).to_have_text('EVIDENCIA INCORPORADA')
             p.get_by_role('button',name='Archivar evidencia').click()
             assert id in saved()['clues']
+        # Real Web Audio initialization, mixer persistence and radio controls.
+        p.locator('#radioBtn').click()
+        expect(p.locator('#modalTitle')).to_have_text('Radio del condado')
+        p.get_by_label('Frecuencia').select_option('1')
+        expect(p.locator('#modalBody')).to_contain_text('Boletín de las 23:17')
+        expect(p.locator('#modalBody')).to_contain_text('Estado del audio: running')
+        p.get_by_role('button',name='Escuchar señal de tres pulsos').click()
+        p.get_by_role('button',name='Volver',exact=True).click()
+        p.locator('#pauseBtn').click()
+        p.get_by_role('button',name='Ajustes',exact=True).click()
+        p.get_by_role('slider',name='Música',exact=True).fill('18')
+        assert p.evaluate("JSON.parse(localStorage.getItem('blackwater404-audio-v1')).music")==18
+        p.get_by_role('button',name='Aceptar').click()
         # Optional anomaly via real UI at a known exterior location.
         go_to(-12,30)
         p.keyboard.press('x')
