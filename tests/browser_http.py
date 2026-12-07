@@ -195,6 +195,33 @@ try:
         go_to(-49,27)
         p.keyboard.press('i')
         expect(p.locator('#mode')).to_have_text('INTERIOR')
+        # RC13: traverse the actual doorway from the spawn point, no position fixture.
+        def walk_until(key,condition):
+            p.keyboard.down(key)
+            try:
+                p.wait_for_function(condition,timeout=90000)
+            finally:
+                p.keyboard.up(key)
+        walk_until('a',"document.getElementById('prompt').textContent.includes('INTERRUPTOR')")
+        p.keyboard.press('f')
+        expect(p.locator('#notification')).to_have_text('Iluminación desconectada')
+        p.keyboard.press('f')
+        expect(p.locator('#notification')).to_have_text('Iluminación conectada')
+        walk_until('a',"Number(document.getElementById('miniMap').dataset.x)<-10.9")
+        expect(p.locator('#near')).to_have_text('Almacén de mercancías')
+        walk_until('w',"document.getElementById('prompt').textContent.includes('PEDIDO DE NAVIDAD')")
+        p.keyboard.press('f')
+        expect(p.locator('#modalTitle')).to_have_text('Pedido de Navidad')
+        expect(p.locator('#modalKicker')).to_have_text('DETALLE AMBIENTAL')
+        p.get_by_role('button',name='Volver',exact=True).click()
+        p.keyboard.press('m')
+        expect(p.locator('#modalTitle')).to_have_text('Plano interior')
+        p.get_by_role('button',name='Volver',exact=True).click()
+        # Re-enter from the original door; RC12 evidence route remains intact.
+        p.keyboard.press('i')
+        expect(p.locator('#mode')).to_have_text('A PIE')
+        p.keyboard.press('i')
+        expect(p.locator('#mode')).to_have_text('INTERIOR')
         p.keyboard.down('w')
         try:
             p.wait_for_function("document.getElementById('prompt').textContent.includes('EXAMINAR MESA')",timeout=90000)

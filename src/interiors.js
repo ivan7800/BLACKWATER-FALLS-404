@@ -17,8 +17,10 @@ const spec={
 };
 export const CORE={minX:-7,maxX:7,minZ:-9,maxZ:9};
 const rect=(x,z,w,d)=>({x,z,w,d});
+const plans=new Map();
 export function interiorPlan(id){
- const q=spec[id];if(!q)return null;const [sign,name,side,width,depth,kind,title,detail,tint,material]=q;
+ if(plans.has(id))return plans.get(id);
+ const q=Object.hasOwn(spec,id)?spec[id]:null;if(!q)return null;const [sign,name,side,width,depth,kind,title,detail,tint,material]=q;
  const edge=7+width,front=8.65,back=front-depth,door=[3.65,7.35],cx=side*(7+width/2),cz=(front+back)/2;
  const annex={minX:side>0?7:-edge,maxX:side>0?edge:-7,minZ:back,maxZ:front};
  const walls=[rect(-side*7,0,.22,18),rect(0,-9,14,.22),rect(0,9,14,.22),
@@ -28,7 +30,7 @@ export function interiorPlan(id){
  const props=[[propX,propZ,propW,1.65,kind],[side*(7+width-.85),front-1.6,1.15,1.4,'cabinet']];
  const exhibit={x:propX,z:propZ+1.85,title,detail};
  const switchAt={x:side*(7+.65),z:6.7};
- return {id,sign,name,side,width,depth,annex,door,walls,props,exhibit,switchAt,tint,material,cx,cz};
+ const plan={id,sign,name,side,width,depth,annex,door,walls,props,exhibit,switchAt,tint,material,cx,cz};plans.set(id,plan);return plan;
 }
 export function inInterior(id,x,z,r=.55){
  const p=interiorPlan(id);if(!p||!Number.isFinite(x)||!Number.isFinite(z)||!Number.isFinite(r)||r<0)return false;
