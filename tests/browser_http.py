@@ -143,6 +143,9 @@ try:
             if day==2:
                 p.get_by_role('button',name='Seguir investigando').click()
                 go_to(-18,24.5)
+                # Continuing a completed daily case restores its decision dialog.
+                expect(p.locator('#modalKicker')).to_have_text('DECISIÓN / DÍA 2')
+                p.get_by_role('button',name='Seguir investigando').click()
                 p.keyboard.press('i')
                 expect(p.locator('#mode')).to_have_text('INTERIOR')
                 p.keyboard.down('w')
