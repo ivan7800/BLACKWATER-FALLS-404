@@ -1,7 +1,8 @@
+import {phenomenonFrame,visibleIncident} from './phenomena.js';
 import {interiorPlan,roomLightAt} from './interiors.js';
 import {cameraFrame,lightAmount,viewDirection} from './camera.js';
 import {characterProfile,drawCharacter} from './characters.js';
-import {places,entry,npcs,npcPosition,residentPresence,indoorResidents,availableClues,chapterFiles,activeAnomalies,roomLayouts,roomEvidence,cameraPosition} from './world.js';
+import {places,entry,npcs,npcPosition,blocked,residentPresence,indoorResidents,availableClues,chapterFiles,activeAnomalies,roomLayouts,roomEvidence,cameraPosition} from './world.js';
 const rnd=(seed)=>{let x=seed|0;return()=>{x=(Math.imul(x,1664525)+1013904223)|0;return (x>>>0)/4294967296;}};
 const mix=(c,f)=>c.map(x=>Math.max(0,Math.min(1,x*f)));
 class Mesh{constructor(){this.v=[];} tri(a,b,c,col,mat=0){const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]);let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...n)||1;n=n.map(x=>x/l);for(const p of [a,b,c])this.v.push(...p,...n,...col,mat);} quad(a,b,c,d,col,mat=0){this.tri(a,b,c,col,mat);this.tri(a,c,d,col,mat);} box(x,y,z,w,h,d,c,mat=0,rot=0){const q=(a,b,e)=>[x+a*Math.cos(rot)+e*Math.sin(rot),y+b,z-a*Math.sin(rot)+e*Math.cos(rot)];const a=q(-w/2,0,-d/2),b=q(w/2,0,-d/2),cc=q(w/2,0,d/2),dd=q(-w/2,0,d/2),e=q(-w/2,h,-d/2),f=q(w/2,h,-d/2),g=q(w/2,h,d/2),hh=q(-w/2,h,d/2);this.quad(a,e,f,b,c,mat);this.quad(b,f,g,cc,c,mat);this.quad(cc,g,hh,dd,c,mat);this.quad(dd,hh,e,a,c,mat);this.quad(e,hh,g,f,mix(c,1.12),mat);this.quad(a,b,cc,dd,c,mat);} roof(x,y,z,w,d,h,c){const a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],cc=[x+w/2,y,z+d/2],dd=[x-w/2,y,z+d/2],e=[x-w/2,y+h,z],f=[x+w/2,y+h,z];this.quad(a,e,f,b,c,2);this.quad(dd,cc,f,e,mix(c,.86),2);this.tri(a,dd,e,mix(c,.75),1);this.tri(b,f,cc,mix(c,.75),1);} cone(x,y,z,r,h,c,mat=0,n=7){for(let i=0;i<n;i++){let a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;this.tri([x+r*Math.cos(a),y,z+r*Math.sin(a)],[x,y+h,z],[x+r*Math.cos(b),y,z+r*Math.sin(b)],c,mat);}}}
@@ -133,14 +134,22 @@ function person(m,x,z,h,col,walking,t,heading=0,id='daniel',motion=null,sanity=1
  const pose=motion?{...motion,sanity}:{phase:travel/1.9,weight:walking?1:0,mode:walking?'walk':'idle',sanity};
  drawCharacter(m,x,z,motion?.heading??heading,p,pose,t,detail);
 }
+
+function phantom(m,x,z){m.cone(x,.1,z,.64,2.4,[.065,.085,.095],1,6);m.box(x,1.94,z,.38,.55,.35,[.38,.43,.43],1);for(const q of [-1,1])m.box(x+q*.48,.75,z,.16,1.2,.18,[.08,.1,.11],1);}
 function horrorMesh(m,s,t){
  for(const a of activeAnomalies(s)){
  const p=s.driving?s.car:s.player;if(Math.hypot(p.x-a.x,p.z-a.z)>75)continue;
- const phase=s.effects===false?0:Math.sin(t*.8)*.16;
- if(a.id==='borrowed'){drawCharacter(m,a.x,a.z,Math.PI,characterProfile('evelyn'),{phase:0,weight:0,sanity:50},s.effects===false?0:t*.18,true);}else if(a.kind==='figure'){m.cone(a.x,.1,a.z,.64,2.4,[.075,.095,.105],1,6);m.box(a.x,1.95+phase,a.z,.38,.55,.35,[.38,.43,.43],1);m.box(a.x,2.18+phase,a.z-.18,.27,.055,.04,[.11,.12,.13],0);for(const q of [-1,1])m.box(a.x+q*.5,.75,a.z,.16,1.2,.18,[.08,.1,.11],1);}
- else if(a.kind==='column'){for(let i=0;i<5;i++){let y=i*1.1+.2;let d=.7+i*.17;m.cone(a.x,y,a.z,d,1.45,[.12,.18,.22],1,6);}m.cone(a.x,5.6+phase,a.z,.22,1.1,[.52,.62,.65],4,6);}
- else{for(let i=0;i<16;i++){let angle=i*Math.PI/8;m.box(a.x+Math.cos(angle)*2.6,.03,a.z+Math.sin(angle)*2.6,.25,.25+Math.abs(Math.sin(angle))*1.1,.25,[.43,.57,.60],4);}}
+ const f=phenomenonFrame(a,s.phenomena,t,s.effects!==false,blocked),{x,z}=f;
+ if(a.id==='shadow'){phantom(m,x,z);for(let i=0;i<5;i++)m.box(a.x+(x-a.x)*i/5+.15*(i%2?1:-1),.064,a.z+(z-a.z)*i/5-.26,.17,.018,.32,[.37,.46,.49],2);}
+ else if(a.id==='echo'){phantom(m,x,z);if(!blocked(x+f.echo,z+2.6,.65))phantom(m,x+f.echo,z+2.6);}
+ else if(a.id==='borrowed'){if(f.borrowed)drawCharacter(m,x,z,Math.atan2(p.x-x,-(p.z-z)),characterProfile('evelyn'),{phase:0,weight:0,sanity:50},s.effects===false?0:t*.18,true);else phantom(m,x,z);}
+ else if(a.id==='lake'){for(let i=0;i<7;i++){const ang=i*2.399,y=.2+((i*.67+f.phase*.7)%4.8);m.box(x+Math.cos(ang)*1.8,y,z+Math.sin(ang)*1.8,.10,.26,.10,[.62,.76,.81],4);}phantom(m,x,z);m.box(x,.06,z,3.4,.025,2.6,[.20,.33,.41],5);}
+ else if(a.id==='clock'){for(let i=0;i<12;i++){const q=i*Math.PI/6;m.box(x+Math.sin(q)*2.7,.06,z-Math.cos(q)*2.7,.18,i%3===0?.34:.14,.18,[.54,.66,.68],4);}m.box(x,.09,z,.08,.04,3.2,[.57,.66,.67],4,-Math.PI*2*17/60);m.box(x,.13,z,.13,.04,2,[.78,.53,.26],4,-Math.PI*2*(11+17/60)/12);}
+ else if(a.id==='loop'){for(const dz of [-3,3]){m.box(x-3.1,.04,z+dz,.26,3.4,.26,[.27,.31,.32],6);m.box(x-3.1,2.6,z+dz,.96,.58,.18,[.25,.36,.38],6);sign(m,'17',x-3.1,2.72,z+dz+.11);}for(let i=0;i<12;i++){const q=i*Math.PI/6;m.box(x+Math.cos(q)*2.7,.06,z+Math.sin(q)*2.7,.17,.35,.17,[.38,.55,.60],4);}}
+ else{for(let i=0;i<6;i++)m.cone(x,.18+i*.9,z,1.1+i*.12,1.4,[.055,.075,.09],1,7);for(let i=0;i<3;i++){const q=f.phase*.6+i*2.094;m.box(x+Math.cos(q)*2.5,1.4+i*.9,z+Math.sin(q)*2.5,.20,.2+f.pulse*.23,.20,[.57,.70,.73],4);}}
  }
+ const e=visibleIncident(s.phenomena,false,null);
+ if(e&&s.effects!==false){if(e.type==='tracks')for(let i=0;i<6;i++)m.box(e.x+.20*(i%2?1:-1),.07,e.z+i*.65,.18,.018,.35,[.31,.42,.46],2);if(e.type==='reflection')phantom(m,e.x+1.6,e.z+2.4);if(e.type==='post'){m.box(e.x+2,0,e.z,.18,2.7,.18,[.22,.28,.30],6);m.box(e.x+2,2.4,e.z,.62,.34,.15,[.55,.65,.68],4);}if(e.type==='pulse')for(let i=0;i<3;i++)m.box(e.x+i*.65,1.5,e.z,.09,.13,.09,[.75,.42,.25],4);}
 }
 function horrorFog(s,fog){const d=(s.day||1)-1,stress=(100-(s.sanity??100))/100;return fog.map((x,i)=>x*(1-d*.035-stress*.12)+(i===2?d*.009:0));}
 

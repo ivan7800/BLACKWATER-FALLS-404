@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC14 · The Living Town
+# BLACKWATER FALLS 404 — RC15 · Beyond Reality
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -88,3 +88,6 @@ All twelve existing interiors retain their original clue desk and entrance. Each
 
 ## RC14 — The Living Town
 35 residents now have varied evening destinations and departure times across the seven days, occupy selected collision-safe interior slots, and remain discoverable through the census, indoor map and exterior tracking. Stationary activity poses include work with documents/tools, watch, rest, talk and unease. Optional contextual exchanges and memory of interviews use existing social data; no new required clues, save schema changes, or physical hardware claims. Indoor/outdoor transitions occur at scheduled phases; NPCs are non-solid to preserve access. No autonomous voice dialogue or full seated animation in this phase.
+
+## RC15 — Beyond Reality
+Seven existing anomalies now have distinct presentation; shadow and borrowed figures relocate only outside the horizontal view cone after a delay, with collision checks. Optional site-triggered incidents have captions and original synthesized cues. Directional anomaly noise uses stereo panning when available. Reduced effects freezes moving apparitions and suppresses incidental sound/haptics, while preserving captions. Session incident state resets on continue/day change. Original anomaly interaction radii, save schema and story gates unchanged. No spoken dialogue, forced teleport or real-time date changes.
