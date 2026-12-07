@@ -85,31 +85,28 @@ try:
         p.get_by_role('button',name='Aceptar').click()
         p.evaluate("""()=>{window.__pad={id:'Xbox virtual',index:0,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false,value:0}))};Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[window.__pad]});}""")
         p.wait_for_timeout(300)
-        def pad_button(i):
+        def pad_button(i,verify=None):
+            # Keep virtual button pressed until the expected UI transition is observed.
+            # Fixed 350 ms sleeps miss pulses on heavily loaded software-rendered CI browsers.
             p.evaluate('(i)=>{window.__pad.buttons[i]={pressed:true,value:1}}',i)
-            p.wait_for_timeout(350)
-            p.evaluate('(i)=>{window.__pad.buttons[i]={pressed:false,value:0}}',i)
-            p.wait_for_timeout(200)
-        pad_button(11)
-        expect(p.locator('#perspectiveBtn')).to_have_text('3P')
-        pad_button(11)
-        expect(p.locator('#perspectiveBtn')).to_have_text('1P')
-        pad_button(15)
-        expect(p.locator('#modalTitle')).to_have_text('Inventario de Daniel')
-        pad_button(1)
-        expect(p.locator('#modal')).to_be_hidden()
-        pad_button(12)
-        expect(p.locator('#modalTitle')).to_have_text('Mapa del valle')
-        pad_button(1)
-        expect(p.locator('#modal')).to_be_hidden()
+            try:
+                if verify is None: p.wait_for_timeout(450)
+                else: verify()
+            finally:
+                p.evaluate('(i)=>{window.__pad.buttons[i]={pressed:false,value:0}}',i)
+                p.wait_for_timeout(140)
+        pad_button(11,lambda: expect(p.locator('#perspectiveBtn')).to_have_text('3P'))
+        pad_button(11,lambda: expect(p.locator('#perspectiveBtn')).to_have_text('1P'))
+        pad_button(15,lambda: expect(p.locator('#modalTitle')).to_have_text('Inventario de Daniel'))
+        pad_button(1,lambda: expect(p.locator('#modal')).to_be_hidden())
+        pad_button(12,lambda: expect(p.locator('#modalTitle')).to_have_text('Mapa del valle'))
+        pad_button(1,lambda: expect(p.locator('#modal')).to_be_hidden())
         # Navigate the real deduction UI using only the pad after opening.
-        pad_button(8)
-        expect(p.locator('#modalTitle')).to_have_text('Tablero de deducción')
+        pad_button(8,lambda: expect(p.locator('#modalTitle')).to_have_text('Tablero de deducción'))
         assert p.evaluate("document.activeElement.tagName") in ('SELECT','BUTTON','INPUT')
         pad_button(13)
         assert p.evaluate("document.activeElement.tagName") in ('SELECT','BUTTON','INPUT')
-        pad_button(1)
-        expect(p.locator('#modal')).to_be_hidden()
+        pad_button(1,lambda: expect(p.locator('#modal')).to_be_hidden())
         # Analog walk and right-stick view: save via actual game menu.
         go_to(0,60)
         p.evaluate("window.__pad.axes=[0,-1,.4,-.3]")

@@ -4,7 +4,7 @@ import {newMotion,motionInput,motionAdvance} from './characters.js';
 import {createAudioEngine,normalizeAudio,AUDIO_DEFAULTS,stations,themes,transmissions} from './audio.js';
 import {fresh,loadState,places,entry,dist,npcs,npcPosition,nextClue,collect,clues,move,blocked,formatTime,clamp,BOUNDS,roomSpawn,roomEvidence,roomExit,moveRoom,absent,occurredEvents,residentStatus,socialRecord,contradictions,topicName,advanceTown,extraClues,deductionRules,availableClues,chapterReady,canCollect,collectExtra,solveDeduction,chapters,currentChapter,chapterFiles,dailyReady,collectCase,chooseDay,nextDay,campaignEndings,secretFiles,sideMissions,availableSecrets,collectSecret,completeSideCase,secretEndingOptions,anomalies,nearbyAnomaly,observeAnomaly,horrorTick,recoverSanity,safeHorror,crossLoop,horrorWeather,exitVehicle,normalizeDisplay,gamepadEdges,simulationSteps} from './world.js';
 import {createRenderer,createSoftwareRenderer} from './render.js';
-const $=id=>document.getElementById(id),keys=new Set(),SAVE='blackwater404-save-v1';let s=fresh(),effects=true,guidePreference=null,interior=null,active=false,quality='classic',renderer,noticeUntil=0,walking=false,last=0,acc=0,modalKind='',gamepadPrev=[];const modal=$('modal');let locomotion=newMotion(),display=normalizeDisplay(null),mouseDrag=null,lastHUD=0,lastAudio=0,lastRender=0,renderDirty=true,rendererName='WebGL';try{display=normalizeDisplay(JSON.parse(localStorage.getItem('blackwater404-display-v1')));}catch{}quality=display.quality;effects=display.effects;function saveDisplay(){display=normalizeDisplay({...display,quality,effects});try{localStorage.setItem('blackwater404-display-v1',JSON.stringify(display));}catch{}renderDirty=true;}
+const $=id=>document.getElementById(id),keys=new Set(),SAVE='blackwater404-save-v1';let s=fresh(),effects=true,guidePreference=null,interior=null,active=false,quality='classic',renderer,noticeUntil=0,walking=false,last=0,acc=0,modalKind='',gamepadPrev=[];const modal=$('modal');let locomotion=newMotion(),polledPad=null,display=normalizeDisplay(null),mouseDrag=null,lastHUD=0,lastAudio=0,lastRender=0,renderDirty=true,rendererName='WebGL';try{display=normalizeDisplay(JSON.parse(localStorage.getItem('blackwater404-display-v1')));}catch{}quality=display.quality;effects=display.effects;function saveDisplay(){display=normalizeDisplay({...display,quality,effects});try{localStorage.setItem('blackwater404-display-v1',JSON.stringify(display));}catch{}renderDirty=true;}
 let camera=normalizeCamera(null),padPrefs=normalizePad(null),view={pitch:0,orbit:0},drive=newDrive(),padSession=newPadSession(),rawPad=null,device='keyboard',padRead=null,navAt=0,navLast='',focusAmount=0,equipped='flashlight',useUntil=0,lockWanted=false,lastHaptic=0,lastAnomaly='',lastStress=0;
 try{camera=normalizeCamera(JSON.parse(localStorage.getItem('blackwater404-camera-v1')));}catch{}try{padPrefs=normalizePad(JSON.parse(localStorage.getItem('blackwater404-pad-v1')));}catch{}
 function saveCamera(){camera=normalizeCamera(camera);try{localStorage.setItem('blackwater404-camera-v1',JSON.stringify(camera));}catch{}renderDirty=true;if(active)updateHUD();}
@@ -205,10 +205,10 @@ function update(dt,pad){
 }
 function loop(ms){
  const dt=last?(ms-last)/1000:0;last=ms;
- if(!document.hidden){const gp=pollPad();if(active&&!modal.open){for(const step of simulationSteps(dt))update(step,gp);if(ms-lastHUD>=100)updateHUD();}
+ if(!document.hidden){if(active&&!modal.open){for(const step of simulationSteps(dt))update(step,polledPad);if(ms-lastHUD>=100)updateHUD();}
  if(ms-lastAudio>=50){audioTick();lastAudio=ms;}
  if(ms>noticeUntil&&$('notification').textContent)$('notification').textContent='';
- const interval=modal.open?200:!active?100:rendererName==='CPU'?33:0;
+ const interval=modal.open?1600:!active?300:rendererName==='CPU'?33:0;
  if(renderer&&(renderDirty||ms-lastRender>=interval)){const frame={...s,effects,locomotion,camera,view,driveSpeed:drive.speed,steer:drive.steer,focusAmount,equipped,using:ms<useUntil};renderer.render(interior?{...frame,interior:interior.id,player:interior.player}:frame,ms/1000,active,quality,walking);lastRender=ms;renderDirty=false;}
  }
  requestAnimationFrame(loop);
@@ -221,5 +221,5 @@ function attachCanvas(c){
  c.addEventListener('webglcontextlost',e=>{e.preventDefault();releaseLock();if(rendererName!=='WebGL')return;fallback(c);msg('Aceleración gráfica interrumpida. Modo compatible CPU.');});
 }
 function fallback(old){try{let c=old.cloneNode(false);old.replaceWith(c);renderer=createSoftwareRenderer(c);rendererName='CPU';attachCanvas(c);renderDirty=true;return true;}catch(e){$('fatal').hidden=false;$('fatal').textContent='No se pudo iniciar el renderizador: '+e.message;renderer=null;return false;}}
-try{renderer=createRenderer($('scene'));attachCanvas($('scene'));}catch(e){fallback($('scene'));}if(renderer)requestAnimationFrame(loop);
+try{renderer=createRenderer($('scene'));attachCanvas($('scene'));}catch(e){fallback($('scene'));}if(renderer){setInterval(()=>{if(document.hidden){polledPad=null;return;}polledPad=pollPad();},35);requestAnimationFrame(loop);}
 if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
