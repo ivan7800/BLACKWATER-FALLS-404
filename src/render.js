@@ -55,11 +55,6 @@ function roomArt(m,id){
  if(type==='machine'){m.box(x,1.49,z+.05,w*.75,.13,d*.70,[.12,.21,.23],6);m.box(x,1.64,z+.1,w*.54,.06,d*.3,[.22,.54,.46],4);}
  }
  for(let i=0;i<3;i++){m.box(-6.75,2.1,-3+i*2.7,.09,.78,.62,c,6);m.box(-6.69,2.18,-3+i*2.7,.03,.60,.46,[.57,.53,.42],1);}
- const palettes={motel:[.52,.40,.30],diner:[.43,.57,.46],sheriff:[.38,.48,.54],station:[.63,.43,.21],church:[.47,.36,.25],mill:[.38,.31,.25],radio:[.27,.44,.47],cabin:[.48,.34,.22],observatory:[.31,.45,.57],store:[.54,.34,.25],house1:[.53,.44,.31],house2:[.35,.46,.50]};
- const ink=palettes[id];for(let j of [-1,1]){m.box(j*2.75,1.93,-8.80,1.75,1.12,.08,[.21,.17,.13],6);m.box(j*2.75,2.03,-8.746,1.54,.92,.035,ink,1);for(let k=0;k<6;k++){m.box(j*2.75-.55+k*.20,2.13+(k%2)*.12,-8.723,.12,.43,.018,mix(ink,.52+(k%3)*.22),1);}}
- for(const [x,z,w,d,type] of roomLayouts[id]){if(type==='desk'||type==='counter'){m.box(x-.18,1.18,z-.34,.40,.11,.25,[.11,.16,.17],6);m.box(x-.18,1.29,z-.34,.31,.055,.16,[.66,.61,.45],4);}if(type==='shelf'){for(let i=0;i<3;i++)m.box(x-w*.25+i*w*.25,.55,z+d*.18,.13,.34,.24,mix(ink,.75+i*.22),1);}}
- // Clock body on the wall; its hands are rendered in the live room mesh.
- m.box(0,2.75,-8.80,.65,.65,.08,[.26,.20,.14],6);m.box(0,2.82,-8.744,.51,.51,.04,[.77,.72,.56],1);
 }
 function beamFactor(center,p,fx,fz,driving){
  const dx=center[0]-p.x,dz=center[2]-p.z,len=Math.hypot(dx,dz),range=driving?38:22,angle=(dx*fx+dz*fz)/Math.max(.001,len);
@@ -98,7 +93,7 @@ function makeRoom(id){
  for(const z of [-5,3]){m.box(0,3.8,z,1.2,.16,.55,[.91,.73,.43],4);}roomArt(m,id);
  return m;
 }
-function interiorMesh(s,t,walking,first=false){let m=new Mesh(),p=s.player;const clock=s.day===4?1397:s.minute;for(const [angle,len] of [[(clock%60)/60*Math.PI*2,.22],[(clock%720)/720*Math.PI*2,.15]]){const cx=0,cy=3.075,z=-8.717,x=Math.sin(angle)*len,y=Math.cos(angle)*len,wx=Math.cos(angle)*.012,wy=-Math.sin(angle)*.012;m.quad([cx-wx,cy-wy,z],[cx+wx,cy+wy,z],[cx+x+wx,cy+y+wy,z],[cx+x-wx,cy+y-wy,z],[.12,.15,.16],0);}if(!first)person(m,p.x,p.z,1.8,[.34,.40,.39],walking,t,p.heading,'daniel',s.locomotion,s.sanity);m.cone(roomEvidence.x,1.65+Math.sin(t*3)*.10,roomEvidence.z,.18,.35,[1,.65,.23],4,4);return m;}
+function interiorMesh(s,t,walking,first=false){let m=new Mesh(),p=s.player;if(!first)person(m,p.x,p.z,1.8,[.34,.40,.39],walking,t,p.heading,'daniel',s.locomotion,s.sanity);m.cone(roomEvidence.x,1.65+Math.sin(t*3)*.10,roomEvidence.z,.18,.35,[1,.65,.23],4,4);return m;}
 
 const matmul=(a,b)=>{let o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[i*4+j]+=a[k*4+j]*b[i*4+k];return o;};
 function perspective(fov,aspect,n,f){let s=1/Math.tan(fov/2);return new Float32Array([s/aspect,0,0,0,0,s,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0]);}
@@ -114,7 +109,6 @@ function horrorMesh(m,s,t){
  for(const a of activeAnomalies(s)){
  const p=s.driving?s.car:s.player;if(Math.hypot(p.x-a.x,p.z-a.z)>75)continue;
  const phase=s.effects===false?0:Math.sin(t*.8)*.16;
- if(s.effects!==false&&a.id==='echo'&&Math.hypot(p.x-a.x,p.z-a.z)>6){const yaw=p.heading+(s.driving?(s.view?.orbit||0):0),dx=a.x-p.x,dz=a.z-p.z;const facing=(dx*Math.sin(yaw)-dz*Math.cos(yaw))/Math.max(.001,Math.hypot(dx,dz));if(facing<.30)continue;}
  if(a.id==='borrowed'){drawCharacter(m,a.x,a.z,Math.PI,characterProfile('evelyn'),{phase:0,weight:0,sanity:50},s.effects===false?0:t*.18,true);}else if(a.kind==='figure'){m.cone(a.x,.1,a.z,.64,2.4,[.075,.095,.105],1,6);m.box(a.x,1.95+phase,a.z,.38,.55,.35,[.38,.43,.43],1);m.box(a.x,2.18+phase,a.z-.18,.27,.055,.04,[.11,.12,.13],0);for(const q of [-1,1])m.box(a.x+q*.5,.75,a.z,.16,1.2,.18,[.08,.1,.11],1);}
  else if(a.kind==='column'){for(let i=0;i<5;i++){let y=i*1.1+.2;let d=.7+i*.17;m.cone(a.x,y,a.z,d,1.45,[.12,.18,.22],1,6);}m.cone(a.x,5.6+phase,a.z,.22,1.1,[.52,.62,.65],4,6);}
  else{for(let i=0;i<16;i++){let angle=i*Math.PI/8;m.box(a.x+Math.cos(angle)*2.6,.03,a.z+Math.sin(angle)*2.6,.25,.25+Math.abs(Math.sin(angle))*1.1,.25,[.43,.57,.60],4);}}
