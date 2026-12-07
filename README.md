@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC16 · The Complete Investigation
+# BLACKWATER FALLS 404 — RC17 · Ghost Frequencies
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -94,3 +94,6 @@ Seven existing anomalies now have distinct presentation; shadow and borrowed fig
 
 ## RC16 — The Complete Investigation
 Six new evidence-based reconstructions for days 2–7 (identity, circuit, chronology, authenticity, evacuation and final protocol), each with three or four structured checks, reviewable evidence, nonpunitive retry, optional hint and conclusion. New games require them before the daily decision; pre-RC16 saves keep existing progression and may solve them optionally from the campaign journal before choosing. Solutions are validated during save restoration; no forced resets. Six original endings retain their gates, with additional consequence-based epilogue passages and authored chapter scenes. Day 1 retains its existing deduction board. This phase is a structured dossier expansion, not new real-time scripted locations or a measured 8–10 hour campaign.
+
+## RC17 — Ghost Frequencies
+Seven existing motifs now use extended harmonic phrases, bass and tension-dependent layers. KBF-101 has four original instrumental pieces with independent tempo and deterministic programming by in-game time. Twelve indoor acoustic profiles, synthesized room hum, convolution reverb (when supported), five footstep surfaces, speed-dependent engine and road noise, and three persistent acoustic presets (cinematic, night, direct). All original Web Audio synthesis, no recordings or copyrighted samples. Boletins remain text and synthesized cues. Offline cache includes the new module. Physical listening acceptance pending.
