@@ -64,9 +64,11 @@ try:
         # Actual keyboard locomotion and running, not a position fixture for this check.
         go_to(0,60)
         p.keyboard.down('w')
-        p.wait_for_timeout(650)
-        p.keyboard.up('w')
-        p.wait_for_timeout(250)
+        try:
+            p.wait_for_function("Number(document.getElementById('miniMap').dataset.z)<59.4",timeout=30000)
+        finally:
+            p.keyboard.up('w')
+        assert not errors, errors
         p.locator('#pauseBtn').click()
         p.get_by_role('button',name='Guardar',exact=True).click()
         assert saved()['player']['z']<59.5, saved()['player']
@@ -119,8 +121,10 @@ try:
         # Analog walk and right-stick view: save via actual game menu.
         go_to(0,60)
         p.evaluate("window.__pad.axes=[0,-1,.4,-.3]")
-        p.wait_for_timeout(1200)
-        p.evaluate("window.__pad.axes=[0,0,0,0]")
+        try:
+            p.wait_for_function("Number(document.getElementById('miniMap').dataset.z)<59.7 && Number(document.getElementById('miniMap').dataset.heading)>0",timeout=30000)
+        finally:
+            p.evaluate("window.__pad.axes=[0,0,0,0]")
         p.wait_for_timeout(300)
         p.locator('#pauseBtn').click()
         p.get_by_role('button',name='Guardar',exact=True).click()
@@ -178,6 +182,12 @@ try:
         p.get_by_role('button',name='Archivar observación').click()
         # Non-linear discovery: report first, then photo, receipt and tape.
         collect_at(18,-11.5,'report')
+        p.keyboard.press('j')
+        expect(p.locator('.archive-stats')).to_contain_text('1/5')
+        p.get_by_role('button',name='Cuaderno de Daniel').click()
+        expect(p.locator('#modalTitle')).to_have_text('Cuaderno de Daniel')
+        expect(p.locator('.journal-page')).to_have_count(1)
+        p.get_by_role('button',name='Volver',exact=True).click()
         collect_at(-83,14.5,'photo')
         collect_at(18,25,'receipt')
         # Menu settings must never overwrite the existing report/photo/receipt save.
