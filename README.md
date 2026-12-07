@@ -77,3 +77,5 @@ Original procedural architectural profiles for all 12 locations, distinct roofli
 
 ## RC11 — Character Overhaul
 Original modular articulated low-poly characters, 35 deterministic resident profiles and separate Daniel/Evelyn designs. Jointed tapered limbs, knees, elbows, boots, layered coats, accessories and facial geometry. Distance-driven gait, acceleration and braking, visual facing independent of camera, interior walking, exterior sprint with Shift or controller stick click, and touch RUN. No external models or rigging dependencies. Save schema unchanged; movement state is transient. Both WebGL and Canvas use the same characters. Visual acceptance on physical hardware remains necessary.
+
+RC11 orientation hotfix: models now face actual movement in every direction, including reverse and sideways travel. Stopping retains the last facing unless the player turns explicitly. Corrected vehicle visual heading as well.

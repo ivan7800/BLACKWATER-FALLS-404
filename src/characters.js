@@ -21,21 +21,23 @@ export function characterProfile(id){
  const type=id==='daniel'?'investigator':id==='evelyn'?'evelyn':assignments[id]||'outdoor',p=archetypes[type],seed=hash(id),special=id==='daniel'||id==='evelyn',variation=special?0:((seed%13)-6)/100;
  return {...p,id,type,height:p.height+variation,width:p.width+variation,coat:shade(p.coat,1+variation*2.7),skin:shade(p.skin,1+((seed%7)-3)*.035),hair:shade(p.hair,1+variation),hairStyle:special?(id==='evelyn'?'long':'short'):['short','long','cap'][seed%3]};
 }
+// Local character front is -Z; positive world heading points toward +X.
+export function characterLocal(x,z,heading,a,b,c,k=1,w=1){return [x+(a*w*Math.cos(heading)-c*Math.sin(heading))*k,b*k,z+(a*w*Math.sin(heading)+c*Math.cos(heading))*k];}
 export const newMotion=(heading=0)=>({speed:0,turn:0,heading,phase:0,weight:0,mode:'idle',vx:0,vz:0});
 export function motionInput(m,p,forward,side,turn,dt,{indoors=false,run=false}={}){
  const max=indoors?4.5:run?8.2:5.7,mag=Math.max(1,Math.hypot(forward,side)),f=cap(forward,-1,1)/mag,s=cap(side,-1,1)/mag;
+ m.turn+=(cap(turn,-1,1)*2.1-m.turn)*(1-Math.exp(-dt*18));
+ p.heading=wrap(p.heading+m.turn*dt);
  const targetX=(Math.sin(p.heading)*f+Math.cos(p.heading)*s)*max*(f<0?.72:1),targetZ=(-Math.cos(p.heading)*f+Math.sin(p.heading)*s)*max*(f<0?.72:1);
  const alpha=1-Math.exp(-dt*(Math.hypot(f,s)>.01?15:24));
  m.vx+=(targetX-m.vx)*alpha;m.vz+=(targetZ-m.vz)*alpha;
  if(Math.abs(m.vx)<.025)m.vx=0;if(Math.abs(m.vz)<.025)m.vz=0;
- m.turn+=(cap(turn,-1,1)*2.1-m.turn)*(1-Math.exp(-dt*18));
- p.heading=wrap(p.heading+m.turn*dt);
  return {dx:m.vx*dt,dz:m.vz*dt};
 }
 export function motionAdvance(m,p,dx,dz,dt,run=false){
  const distance=Math.hypot(dx,dz),speed=distance/Math.max(.0001,dt);
  m.speed=speed;m.weight+=(Math.min(1,speed/1.1)-m.weight)*(1-Math.exp(-dt*14));
- if(speed>.05){const target=Math.atan2(dx,-dz);m.heading=wrap(m.heading+wrap(target-m.heading)*(1-Math.exp(-dt*18)));m.phase=(m.phase+distance/(run?2.45:1.9))%1;}else m.heading=wrap(m.heading+wrap(p.heading-m.heading)*(1-Math.exp(-dt*13)));
+ if(speed>.05){m.heading=Math.atan2(dx,-dz);m.phase=(m.phase+distance/(run?2.45:1.9))%1;}else if(Math.abs(m.turn)>.12){m.heading=wrap(m.heading+wrap(p.heading-m.heading)*(1-Math.exp(-dt*13)));}
  m.mode=speed>.12?(run&&speed>5.9?'run':'walk'):Math.abs(m.turn)>.12?'turn':'idle';
  return m;
 }
@@ -58,8 +60,8 @@ function ellipsoid(m,center,rx,ry,rz,c,mat=1,n=8){
 }
 export function drawCharacter(m,x,z,heading,profile,pose={},t=0,detail=true){
  const p=profile,k=p.height/1.8,w=p.width,weight=cap(pose.weight||0,0,1),phase=pose.phase||0,run=pose.mode==='run',g=gaitPose(phase,weight,run?2.45:1.9),fear=cap((50-(pose.sanity??100))/50,0,1),breath=Math.sin(t*1.65+hash(p.id)%7)*.006*(1-weight),bob=g.bob+breath;
- const local=(a,b,c)=>[x+(a*w*Math.cos(heading)+c*Math.sin(heading))*k,b*k,z+(-a*w*Math.sin(heading)+c*Math.cos(heading))*k];
- const box=(a,b,c,W,H,D,color,mat=1)=>{const q=local(a,b,c);m.box(q[0],q[1],q[2],W*w*k,H*k,D*k,color,mat,heading);};
+ const local=(a,b,c)=>characterLocal(x,z,heading,a,b,c,k,w);
+ const box=(a,b,c,W,H,D,color,mat=1)=>{const q=local(a,b,c);m.box(q[0],q[1],q[2],W*w*k,H*k,D*k,color,mat,-heading);};
  const limb=(a,b,r1,r2,c)=>segment(m,local(...a),local(...b),r1*k*w,r2*k*w,c);
  const pelvis=.91+bob,shoulder=1.43+bob,lean=weight*(run?.105:.045)+fear*.035,headZ=-lean;
  box(0,.009,0,.68,.008,.48,[.27,.30,.31],3);
