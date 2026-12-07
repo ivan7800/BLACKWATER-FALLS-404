@@ -41,6 +41,13 @@ try:
             expect(p.locator('#modalKicker')).to_have_text('EVIDENCIA INCORPORADA')
             p.get_by_role('button',name='Archivar evidencia').click()
             assert id in saved()['clues']
+        # Optional anomaly via real UI at a known exterior location.
+        go_to(-12,30)
+        p.keyboard.press('x')
+        expect(p.locator('#modalTitle')).to_have_text('El huésped sin rostro')
+        assert 'shadow' in saved()['anomalyLog']
+        assert saved()['sanity']<100
+        p.get_by_role('button',name='Archivar observación').click()
         # Non-linear discovery: report first, then photo, receipt and tape.
         collect_at(18,-11.5,'report')
         collect_at(-83,14.5,'photo')
