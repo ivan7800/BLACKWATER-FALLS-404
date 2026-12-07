@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC18 · Cinematic Experience
+# BLACKWATER FALLS 404 — RC19 · Definitive Polish
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -100,3 +100,8 @@ Seven existing motifs now use extended harmonic phrases, bass and tension-depend
 
 ## RC18 — Cinematic Experience
 Original layered title illustration in CSS, optional decorative motion with reduced-motion support, save summary, equipment illustrations and selected-state controls, dossier progress cards, evidence registration codes and icons, connection status board, seven-day timeline, personal journal derived from the actual investigation, enhanced chapter and ending panels, and credits. No changes to campaign gates, save schema, input bindings or rendering engine. Equipment uses vector illustrations, not rotatable 3D models. Transitions are player-controlled narrative panels, not rendered cutscenes. No external assets.
+
+## RC19 — Definitive Polish
+Rolling validated previous-save backup, independent manual recovery point, local JSON import/export with explicit restore confirmation and size limit. Existing save key and schema retained. Version-pinned offline assets with normal service-worker activation (close all game tabs to update), restricted CSP, rendering exception fallback, capped low-quality rendering, small-screen controls. No production dependencies or backend. Backups are browser-local unless exported; not encrypted or cloud-synced. Physical hardware and end-to-end cross-browser acceptance remain pending.
+
+Release validation: `npm test` checks the canonical rules including all 64 standard choices in both legacy and required-reconstruction modes. GitHub Actions also runs the full Chromium HTTP scenario and shorter Firefox/WebKit compatibility scenarios. Passing WebKit on Linux is not equivalent to testing Safari on macOS or iOS. See QA-RC19.md for limits.
