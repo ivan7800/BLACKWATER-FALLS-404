@@ -4,3 +4,5 @@ Reviewed world state, save normalization, input and frame loops, browser test, p
 Additional regression check: reconstructing a later-day save while driving must not invoke live vehicle-exit movement. Controller A supports checkboxes as well as buttons.
 
 Browser regression: the reticle and passive HUD overlays must not intercept pointer drags; test verifies the actual hit target. Interior movement timeout enlarged for loaded CI runners, while preserving real keyboard travel and collection assertions.
+
+Fixed potential delayed native dialog-close event clearing a freshly pressed movement key. Explicit close and cancel clear synchronously; queued close events only refresh HUD when no newer dialog is open. Browser regression remains required.
