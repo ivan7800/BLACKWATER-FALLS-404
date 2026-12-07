@@ -152,6 +152,8 @@ try:
         assert p.evaluate("JSON.parse(localStorage.getItem('blackwater404-audio-v1')).music")==18
         p.get_by_role('button',name='Aceptar').click()
         # Optional anomaly via real UI at a known exterior location.
+        go_to(-18,24.5,1120)
+        expect(p.locator('#phenomenon')).to_contain_text('Huellas sin dueño',timeout=90000)
         go_to(-12,30)
         p.keyboard.press('x')
         expect(p.locator('#modalTitle')).to_have_text('El huésped sin rostro')
