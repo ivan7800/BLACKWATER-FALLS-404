@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC17 · Ghost Frequencies
+# BLACKWATER FALLS 404 — RC18 · Cinematic Experience
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -97,3 +97,6 @@ Six new evidence-based reconstructions for days 2–7 (identity, circuit, chrono
 
 ## RC17 — Ghost Frequencies
 Seven existing motifs now use extended harmonic phrases, bass and tension-dependent layers. KBF-101 has four original instrumental pieces with independent tempo and deterministic programming by in-game time. Twelve indoor acoustic profiles, synthesized room hum, convolution reverb (when supported), five footstep surfaces, speed-dependent engine and road noise, and three persistent acoustic presets (cinematic, night, direct). All original Web Audio synthesis, no recordings or copyrighted samples. Boletins remain text and synthesized cues. Offline cache includes the new module. Physical listening acceptance pending.
+
+## RC18 — Cinematic Experience
+Original layered title illustration in CSS, optional decorative motion with reduced-motion support, save summary, equipment illustrations and selected-state controls, dossier progress cards, evidence registration codes and icons, connection status board, seven-day timeline, personal journal derived from the actual investigation, enhanced chapter and ending panels, and credits. No changes to campaign gates, save schema, input bindings or rendering engine. Equipment uses vector illustrations, not rotatable 3D models. Transitions are player-controlled narrative panels, not rendered cutscenes. No external assets.

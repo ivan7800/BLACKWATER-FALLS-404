@@ -22,6 +22,7 @@ jobs:
           node --check src/render.js
           node --check src/audio.js
           node --check src/soundscape.js
+          node --check src/presentation.js
           node --check src/characters.js
           node --check src/camera.js
           node --check src/interiors.js

@@ -20,6 +20,10 @@ try:
         p.on('pageerror', lambda e: errors.append(str(e)))
         p.goto(url)
         expect(p.locator('#newGame')).to_be_visible()
+        expect(p.locator('#saveCard')).to_contain_text('ARCHIVO NUEVO')
+        p.locator('#creditsBtn').click()
+        expect(p.locator('#modalKicker')).to_have_text('CRÉDITOS / ARCHIVO 404')
+        p.get_by_role('button',name='Volver',exact=True).click()
         p.locator('#newGame').click()
         expect(p.locator('#hud')).to_be_visible()
         expect(p.locator('#fatal')).to_be_hidden()
@@ -60,9 +64,11 @@ try:
         # Actual keyboard locomotion and running, not a position fixture for this check.
         go_to(0,60)
         p.keyboard.down('w')
-        p.wait_for_timeout(650)
-        p.keyboard.up('w')
-        p.wait_for_timeout(250)
+        try:
+            p.wait_for_function("Number(document.getElementById('miniMap').dataset.z)<59.4",timeout=30000)
+        finally:
+            p.keyboard.up('w')
+        assert not errors, errors
         p.locator('#pauseBtn').click()
         p.get_by_role('button',name='Guardar',exact=True).click()
         assert saved()['player']['z']<59.5, saved()['player']
@@ -98,11 +104,16 @@ try:
         pad_button(11,lambda: expect(p.locator('#perspectiveBtn')).to_have_text('3P'))
         pad_button(11,lambda: expect(p.locator('#perspectiveBtn')).to_have_text('1P'))
         pad_button(15,lambda: expect(p.locator('#modalTitle')).to_have_text('Inventario de Daniel'))
+        expect(p.locator('.equipment-item')).to_have_count(4)
+        expect(p.locator('.equipment-item[aria-pressed=true]')).to_have_count(1)
+        p.get_by_role('button',name='Radio portátil',exact=True).click()
+        expect(p.locator('.equipment-item[aria-pressed=true]')).to_have_attribute('aria-label','✓ Radio portátil')
         pad_button(1,lambda: expect(p.locator('#modal')).to_be_hidden())
         pad_button(12,lambda: expect(p.locator('#modalTitle')).to_have_text('Mapa del valle'))
         pad_button(1,lambda: expect(p.locator('#modal')).to_be_hidden())
         # Navigate the real deduction UI using only the pad after opening.
         pad_button(8,lambda: expect(p.locator('#modalTitle')).to_have_text('Tablero de deducción'))
+        expect(p.locator('.evidence-network')).to_be_visible()
         assert p.evaluate("document.activeElement.tagName") in ('SELECT','BUTTON','INPUT')
         pad_button(13)
         assert p.evaluate("document.activeElement.tagName") in ('SELECT','BUTTON','INPUT')
@@ -110,8 +121,10 @@ try:
         # Analog walk and right-stick view: save via actual game menu.
         go_to(0,60)
         p.evaluate("window.__pad.axes=[0,-1,.4,-.3]")
-        p.wait_for_timeout(1200)
-        p.evaluate("window.__pad.axes=[0,0,0,0]")
+        try:
+            p.wait_for_function("Number(document.getElementById('miniMap').dataset.z)<59.7 && Number(document.getElementById('miniMap').dataset.heading)>0",timeout=30000)
+        finally:
+            p.evaluate("window.__pad.axes=[0,0,0,0]")
         p.wait_for_timeout(300)
         p.locator('#pauseBtn').click()
         p.get_by_role('button',name='Guardar',exact=True).click()
@@ -169,6 +182,12 @@ try:
         p.get_by_role('button',name='Archivar observación').click()
         # Non-linear discovery: report first, then photo, receipt and tape.
         collect_at(18,-11.5,'report')
+        p.keyboard.press('j')
+        expect(p.locator('.archive-stats')).to_contain_text('1/5')
+        p.get_by_role('button',name='Cuaderno de Daniel').click()
+        expect(p.locator('#modalTitle')).to_have_text('Cuaderno de Daniel')
+        expect(p.locator('.journal-page')).to_have_count(1)
+        p.get_by_role('button',name='Volver',exact=True).click()
         collect_at(-83,14.5,'photo')
         collect_at(18,25,'receipt')
         # Menu settings must never overwrite the existing report/photo/receipt save.
@@ -341,6 +360,12 @@ try:
             else:
                 expect(p.locator('#modalTitle')).to_have_text('Los nombres permanecen')
                 assert saved()['campaignEnding']=='memory'
+                expect(p.locator('.day-timeline [data-state=done]')).to_have_count(7)
+                expect(p.locator('.archive-stats')).to_contain_text('18/18')
+                p.get_by_role('button',name='Créditos',exact=True).click()
+                expect(p.locator('#modalKicker')).to_have_text('CRÉDITOS / ARCHIVO 404')
+                p.get_by_role('button',name='Volver',exact=True).click()
+                expect(p.locator('#modalTitle')).to_have_text('Los nombres permanecen')
         assert len(saved()['caseFiles'])==18
         # The installed service worker must serve a real offline reload.
         p.evaluate('navigator.serviceWorker.ready')
