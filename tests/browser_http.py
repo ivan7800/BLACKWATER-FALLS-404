@@ -376,6 +376,35 @@ try:
         expect(p.locator('#modalTitle')).to_have_text('Los nombres permanecen')
         assert saved()['campaignEnding']=='memory'
         p.context.set_offline(False)
+        # Recovery/import/export are actual UI paths; no external service.
+        p.get_by_role('button',name='Seguir explorando').click()
+        p.locator('#pauseBtn').click()
+        p.get_by_role('button',name='Guardar',exact=True).click()
+        p.locator('#pauseBtn').click()
+        p.get_by_role('button',name='Copias de seguridad').click()
+        expect(p.locator('#modalTitle')).to_have_text('Copias de seguridad')
+        expect(p.locator('#modalBody')).to_contain_text('Manual: Día 7')
+        with p.expect_download() as downloaded:
+            p.get_by_role('button',name='Exportar partida JSON').click()
+        assert downloaded.value.suggested_filename=='blackwater-falls-404-save.json'
+        raw=json.dumps(saved()).encode()
+        p.locator('input[type=file]').set_input_files({'name':'invalid.json','mimeType':'application/json','buffer':b'{}'})
+        expect(p.locator('#modalBody')).to_contain_text('Archivo inválido')
+        assert saved()['campaignEnding']=='memory'
+        p.locator('input[type=file]').set_input_files({'name':'valid.json','mimeType':'application/json','buffer':raw})
+        expect(p.locator('#modalTitle')).to_have_text('¿Restaurar esta partida?')
+        p.get_by_role('button',name='Restaurar partida').click()
+        expect(p.locator('#modalTitle')).to_have_text('Los nombres permanecen')
+        assert saved()['campaignEnding']=='memory'
+        # Corrupt primary only; reload must recover the previous valid state.
+        p.get_by_role('button',name='Seguir explorando').click()
+        p.locator('#pauseBtn').click()
+        p.get_by_role('button',name='Menú principal').click()
+        p.evaluate("localStorage.setItem('blackwater404-backup-v1',localStorage.getItem('blackwater404-save-v1'));localStorage.setItem('blackwater404-save-v1','{broken')")
+        p.reload(wait_until='domcontentloaded')
+        p.locator('#continueGame').click()
+        expect(p.locator('#modalTitle')).to_have_text('Los nombres permanecen')
+        assert saved()['campaignEnding']=='memory'
         assert not errors, errors
         print('PASS: HTTP browser, nonlinear investigation, menu save protection, board wrong/right hypotheses, real interior movement, secondary archive, ending and persistence.')
         browser.close()

@@ -1,6 +1,6 @@
 import {investigationRequired,validateInvestigation,investigationSolved} from './investigation.js';
 import {interiorPlan,inInterior} from './interiors.js';
-export const VERSION='1.0.0-rc.18';
+export const VERSION='1.0.0-rc.19';
 export const BOUNDS=155;
 export const places=[
 {id:'motel',name:'Motel Pine Rest',x:-18,z:18,w:20,d:9,h:6,color:[.35,.27,.22],clue:'tape',label:'MOTEL'},
