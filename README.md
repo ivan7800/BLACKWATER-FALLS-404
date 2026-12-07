@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC15 · Beyond Reality
+# BLACKWATER FALLS 404 — RC16 · The Complete Investigation
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -91,3 +91,6 @@ All twelve existing interiors retain their original clue desk and entrance. Each
 
 ## RC15 — Beyond Reality
 Seven existing anomalies now have distinct presentation; shadow and borrowed figures relocate only outside the horizontal view cone after a delay, with collision checks. Optional site-triggered incidents have captions and original synthesized cues. Directional anomaly noise uses stereo panning when available. Reduced effects freezes moving apparitions and suppresses incidental sound/haptics, while preserving captions. Session incident state resets on continue/day change. Original anomaly interaction radii, save schema and story gates unchanged. No spoken dialogue, forced teleport or real-time date changes.
+
+## RC16 — The Complete Investigation
+Six new evidence-based reconstructions for days 2–7 (identity, circuit, chronology, authenticity, evacuation and final protocol), each with three or four structured checks, reviewable evidence, nonpunitive retry, optional hint and conclusion. New games require them before the daily decision; pre-RC16 saves keep existing progression and may solve them optionally from the campaign journal before choosing. Solutions are validated during save restoration; no forced resets. Six original endings retain their gates, with additional consequence-based epilogue passages and authored chapter scenes. Day 1 retains its existing deduction board. This phase is a structured dossier expansion, not new real-time scripted locations or a measured 8–10 hour campaign.

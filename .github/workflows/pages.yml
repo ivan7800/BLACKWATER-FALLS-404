@@ -25,6 +25,7 @@ jobs:
           node --check src/camera.js
           node --check src/interiors.js
           node --check src/phenomena.js
+          node --check src/investigation.js
           node --check src/gamepad.js
           node --check sw.js
           node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
