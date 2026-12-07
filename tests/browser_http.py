@@ -285,6 +285,10 @@ try:
             expect(p.locator('#modalKicker')).to_have_text('RECONSTRUCCIÓN / DÍA '+str(day))
             solutions=[['Noel Grant','Dos','97-04'],['Aserradero','Lago','Observatorio','17 segundos'],['1979','23:17','Voss','Admite ocultar casos'],['Postal de Mara','Voces mezcladas de ausentes','Parado','La voz puede reproducir recuerdos sin acreditar presencia'],['Antigua sala del aserradero','Tres pulsos','Leerlos en voz alta'],['Medir la anomalía','Conservar los nombres sin confundir voz y presencia','Transmitir una sola vez','Desconectar los ramales simultáneamente']]
             if day==2:
+                p.locator('#modalBody summary').click()
+                expect(p.locator('#modalBody details')).to_have_attribute('open','')
+                expect(p.locator('#modalBody details')).to_contain_text('Registro sin habitación')
+                p.locator('#modalBody summary').click()
                 p.get_by_role('button',name='Contrastar reconstrucción').click()
                 expect(p.locator('.reconstruction-feedback')).to_contain_text('Completa')
                 p.get_by_role('button',name='Solicitar pista').click()
