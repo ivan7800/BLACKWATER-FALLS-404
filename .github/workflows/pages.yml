@@ -20,6 +20,7 @@ jobs:
           node --check src/main.js
           node --check src/world.js
           node --check src/render.js
+          node --check src/audio.js
           node --check sw.js
           node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
   browser:
@@ -54,7 +55,7 @@ jobs:
         run: |
           mkdir -p _site/src
           cp index.html style.css manifest.webmanifest icon.svg sw.js _site/
-          cp src/main.js src/world.js src/render.js _site/src/
+          cp src/*.js _site/src/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

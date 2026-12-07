@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC6 · Beyond the Frequency
+# BLACKWATER FALLS 404 — RC7 · Ghost Frequencies
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -62,3 +62,6 @@ La historia continúa del 25 al 31 de diciembre. C o J > Diario de campaña mues
 
 ## RC6 — Beyond the Frequency
 Una anomalía por noche, siete observaciones opcionales, figuras y distorsiones geométricas originales en ambos renderizadores, bruma progresiva, cordura limitada a 15–100 y recuperación en interiores y zonas seguras. X documenta anomalías o abre su archivo; también disponible en el expediente y en mando X. La distorsión del día 6 permite regresar voluntariamente al cruce una vez; nunca bloquea la campaña. Ajustes permite desactivar la viñeta y la oscilación de las figuras. La cordura no causa muerte ni impide recoger pistas. Las apariciones son fenómenos estáticos/ambientales, no enemigos con IA de combate. Persistencia compatible con RC1–RC5.
+
+## RC7 — Ghost Frequencies
+Audio original procedural Web Audio: siete motivos musicales, mezcla adaptativa según cordura y proximidad paranormal, viento filtrado, motor, pasos, puertas y pulsos. R o botón RADIO abre KBF-97 (boletín textual y pulsos), KBF-101 (música sintetizada), banda vacía y apagado. Estéreo de interferencia orientado hacia la torre cuando se admite StereoPannerNode. Ajustes independientes de volumen general, música, ambiente, efectos y radio, persistidos fuera de la partida. No requiere archivos de audio, cuentas ni red. No contiene voces grabadas ni pistas comerciales. El navegador debe permitir Web Audio tras interacción; si no está disponible el juego sigue funcionando. La calidad acústica y el balance requieren escucha física.
