@@ -21,6 +21,7 @@ jobs:
           node --check src/world.js
           node --check src/render.js
           node --check src/audio.js
+          node --check src/characters.js
           node --check sw.js
           node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
   browser:

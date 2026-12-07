@@ -1,0 +1,2 @@
+# RC11 character audit
+Previous animation translated rigid blocks on a time-based sine wave. New original articulated geometry and locomotion use measured displacement, bounded acceleration, separate visual heading and collision-preserving movement. Tests cover profiles, geometry, gait, sprint, stop, interior path and browser keyboard travel. No claim of physical visual acceptance, mocap, full skeletal IK, or REA execution. Existing campaign and offline checks remain mandatory.

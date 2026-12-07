@@ -50,7 +50,7 @@ export function createAudioEngine(settings=AUDIO_DEFAULTS,Context=globalThis.Aud
  if(a.score>0&&cfg.enabled){note(midi(a.theme.root+offset),nextBeat,tempo*1.6,.035*a.score,buses.music,'triangle');if(beat%4===0)note(midi(a.theme.root-12),nextBeat,tempo*3.5,.045*a.score,buses.music);if(a.tension>.4&&beat%3===0)note(midi(a.theme.root+13),nextBeat,tempo*1.7,.014*a.tension,buses.music);}
  if(cfg.station===2&&a.radio>0&&cfg.enabled)note(midi(48+[0,3,7,10,7,3,5,0][beat%8]),nextBeat,tempo*.8,.055*a.radio,buses.radio,'triangle');
  beat++;nextBeat+=tempo;}
- if(a.steps&&t>=nextStep){burst(.12,state.indoors?.055:.085,state.indoors?420:1100);nextStep=t+.36;}else if(!a.steps)nextStep=t;
+ if(a.steps&&t>=nextStep){burst(.12,state.indoors?.055:.085,state.indoors?420:1100);nextStep=t+(state.stepInterval||.36);}else if(!a.steps)nextStep=t;
  }
  return {unlock,tick,setHidden(value){hidden=!!value;apply();},settings:()=>({...cfg}),configure(next){cfg=normalizeAudio(next);apply();},tone(hz=220){if(ctx)note(hz,ctx.currentTime,.3,.065,buses.effects,'triangle');},door(){burst(.28,.11,480);},pulses(){if(!unlock()||!cfg.enabled)return false;[180,220,180].forEach((hz,i)=>note(hz,ctx.currentTime+i*.38,.26,.08,buses.radio,'triangle'));return true;},status:()=>!available?'unavailable':ctx?.state||'locked',dispose(){if(ctx){ctx.close().catch(()=>{});ctx=null;}}};
 }

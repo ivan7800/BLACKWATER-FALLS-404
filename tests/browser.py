@@ -4,7 +4,7 @@ import re, os
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 html=(root/'index.html').read_text();css=(root/'style.css').read_text();html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>');html=re.sub(r'<link rel="(?:manifest|icon)"[^>]+>','',html)
-js='\n'.join(re.sub(r'^import .*?;\n','',(root/p).read_text(),flags=re.M).replace('export ','') for p in ['src/world.js','src/audio.js','src/render.js','src/main.js'])
+js='\n'.join(re.sub(r'^import .*?;\n','',(root/p).read_text(),flags=re.M).replace('export ','') for p in ['src/world.js','src/audio.js','src/characters.js','src/render.js','src/main.js'])
 # Test-only hook: controlled state fixtures allow end-to-end UI checks without long travel.
 js+='\nwindow.__qa={state:()=>s,fixture:(p)=>{s.player={...p,heading:0};s.driving=false;updateHUD();},places,entry,clues,finish};'
 html=html.replace('<script type="module" src="src/main.js"></script>','<script type="module">'+js+'</script>')
