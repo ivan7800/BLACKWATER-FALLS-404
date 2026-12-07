@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC9 · Definitive Polish
+# BLACKWATER FALLS 404 — RC10 · Cinematic Edition
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -71,3 +71,6 @@ Doce documentos ocultos en interiores y tres investigaciones secundarias. Los do
 
 ## RC9 — Definitive Polish
 HUD y minimapa actualizados como máximo a 10 Hz durante juego continuo; audio a 20 Hz; fondo de diálogos limitado a 5 FPS; modo CPU limitado a 30 FPS; pasos de simulación acotados de hasta 50 ms y límite de 200 ms ante retrasos. Menos partículas en modos Classic y Rendimiento. Ratón con arrastre para girar a pie, ajustes visuales persistentes, navegación de botones del menú/diálogo mediante mando (cruceta, A, B/Start), recuperación CPU si se pierde WebGL, silencio al ocultar pestaña y salida de vehículo unificada. Mejoras menores de geometría, contraste y distribución de botones; no es una renovación artística completa. Pruebas de lógica y navegador; sin medición comparativa de FPS en GPU física.
+
+## RC10 — Cinematic Edition
+Original procedural architectural profiles for all 12 locations, distinct rooflines and observatory dome, facade accents, differentiated floor treatments, room details on existing furniture, character facial/clothing detail, vehicle grille and mirrors, directional lights in WebGL and Canvas, reversed snow on day 3 and refreshed title treatment. Collision footprints and story remain unchanged. Geometry audit tests and existing HTTP campaign checks; no physical GPU benchmark or claim of authored photorealistic textures.

@@ -1,0 +1,2 @@
+# RC10 scope
+Procedural visual upgrade in actual shared mesh generator, directional light in both renderers, day-three snow direction, updated title treatment. Tests inspect finite vertices, geometry budget, coverage of 12 art profiles and forward light attenuation. Existing movement/collision footprints preserved. Physical visual acceptance and FPS benchmarking pending; no claim of REA execution or external art assets.

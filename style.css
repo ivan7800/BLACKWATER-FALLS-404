@@ -21,3 +21,6 @@
 
 /* Passive indicators must never intercept scene drag. */
 #reticle,#prompt,#objective,#status,#mini,#controls{pointer-events:none}
+
+/* Cinematic edition: original title treatment, no external art assets. */
+.overlay{background:linear-gradient(90deg,#050e15fc 0%,#09171dea 32%,#0d202772 68%,#0a161c18),linear-gradient(0deg,#060d15ba,transparent 35%)}.cover{border-left:1px solid #6f88894d;padding-left:clamp(.65rem,2vw,2rem)}.cover h1{letter-spacing:-.065em;text-shadow:0 6px 30px #02070c,0 0 1px #e1ecea}.cover h1 em{color:#c6d6d4}.eyebrow{font-variant-numeric:tabular-nums}.menu button{background:#10232be8;border-color:#536d72}.menu button.primary{background:linear-gradient(115deg,#e7c491,#b58f5f);color:#152228;border-color:#efd0a0}.menu button:hover{background:#34505a}.menu button.primary:hover{background:#f0d1a3}footer{border-top:1px solid #57717466;padding-top:.7rem}.grain{opacity:.17}.artifact{box-shadow:inset 0 0 16px #09151b4d}
