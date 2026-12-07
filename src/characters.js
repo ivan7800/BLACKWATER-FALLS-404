@@ -63,7 +63,7 @@ export function drawCharacter(m,x,z,heading,profile,pose={},t=0,detail=true){
  const local=(a,b,c)=>characterLocal(x,z,heading,a,b,c,k,w);
  const box=(a,b,c,W,H,D,color,mat=1)=>{const q=local(a,b,c);m.box(q[0],q[1],q[2],W*w*k,H*k,D*k,color,mat,-heading);};
  const limb=(a,b,r1,r2,c)=>segment(m,local(...a),local(...b),r1*k*w,r2*k*w,c);
- const pelvis=.91+bob,shoulder=1.43+bob,lean=weight*(run?.105:.045)+fear*.035,headZ=-lean;
+ const activity=pose.activity||'idle',gesture=Math.sin(t*2.15+hash(p.id)%9),rest=activity==='rest',uneasy=activity==='uneasy',pelvis=.91+bob,shoulder=1.43+bob-(rest?.025:0),lean=weight*(run?.105:.045)+fear*.035+(uneasy?.045:0),headZ=-lean;
  box(0,.009,0,.68,.008,.48,[.27,.30,.31],3);
  limb([g.sway,pelvis,.015],[g.sway,shoulder,-lean],.225,.285,p.coat);
  limb([0,shoulder-.035,-lean],[0,1.56+bob,headZ],.145,.105,p.trim);
@@ -72,9 +72,11 @@ export function drawCharacter(m,x,z,heading,profile,pose={},t=0,detail=true){
  const leg=g.legs[side===-1?0:1],hip=[side*.132,pelvis,0],foot=[side*.15,.105+leg.y,leg.z],knee=[side*.15,.49+leg.y*.4,leg.z*.45-.055-Math.max(0,leg.y)*.45];
  limb(hip,knee,.119,.091,p.pants);limb(knee,foot,.092,.073,shade(p.pants,.83));box(side*.15,leg.y+.025,leg.z-.055,.20,.16,.32,[.095,.12,.13],1);
  const hem=pelvis-p.coatLength*.55;limb([side*.112,pelvis+.10,0],[side*.15,hem,leg.z*.15],.145,.15,shade(p.coat,.91));
- const swing=-leg.z*.40,arm=[side*.30,shoulder,-lean],elbow=[side*.35,1.13+bob,swing*.65-lean],hand=[side*.36,.90+bob,swing-.035];
+ const swing=-leg.z*.40,working=['paper','tools','service'].includes(activity)&&weight<.05,speaking=activity==='talk'&&side===1&&weight<.05,arm=[side*.30,shoulder,-lean],elbow=working?[side*.30,1.16+bob,-.14]:speaking?[.36,1.23+bob,-.14]:[side*.35,1.13+bob,swing*.65-lean],hand=working?[side*.17,1.15+bob+gesture*.025,-.36]:speaking?[.39,1.28+bob+gesture*.12,-.32+gesture*.05]:uneasy&&side===1?[.15,1.35+bob,-.26]:[side*.36,.90+bob,swing-.035];
  limb(arm,elbow,.106,.085,p.coat);limb(elbow,hand,.084,.063,shade(p.coat,.89));limb(hand,[hand[0],hand[1]-.08,hand[2]],.063,.055,shade(p.trim,.66));
  }
+ if(activity==='paper'&&weight<.05)box(0,1.12+bob,-.35,.35,.035,.23,[.77,.72,.57],1);
+ if(activity==='tools'&&weight<.05)box(.13,1.15+bob,-.35,.07,.07,.29,[.45,.49,.50],6);
  ellipsoid(m,local(0,1.66+bob,headZ),.135*w*k,.176*k,.132*k,p.skin,1,detail?8:6);
  ellipsoid(m,local(0,1.735+bob,headZ+.022),.143*w*k,.12*k,.141*k,p.hair,1,detail?8:6);
  if(p.hairStyle==='long')box(0,1.44+bob,headZ+.085,.245,.31,.14,p.hair);
