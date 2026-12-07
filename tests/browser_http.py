@@ -66,6 +66,78 @@ try:
         p.locator('#pauseBtn').click()
         p.get_by_role('button',name='Guardar',exact=True).click()
         assert saved()['player']['z']<59.5, saved()['player']
+        # Switch views, change FOV, exercise a virtual standard controller in real browser.
+        assert p.locator('#perspectiveBtn').inner_text()=='1P'
+        p.keyboard.press('p')
+        expect(p.locator('#perspectiveBtn')).to_have_text('3P')
+        p.keyboard.press('p')
+        expect(p.locator('#perspectiveBtn')).to_have_text('1P')
+        p.locator('#pauseBtn').click()
+        p.get_by_role('button',name='Ajustes',exact=True).click()
+        p.get_by_role('button',name='Cámara e inmersión').click()
+        p.get_by_role('slider',name='Campo de visión').fill('100')
+        assert p.evaluate("JSON.parse(localStorage.getItem('blackwater404-camera-v1')).fov")==100
+        p.get_by_role('button',name='Volver a ajustes').click()
+        p.get_by_role('button',name='Mando y controles').click()
+        p.get_by_role('slider',name='Zona muerta izquierda').fill('0.25')
+        assert p.evaluate("JSON.parse(localStorage.getItem('blackwater404-pad-v1')).deadMove")==.25
+        p.get_by_role('button',name='Volver a ajustes').click()
+        p.get_by_role('button',name='Aceptar').click()
+        p.evaluate("""()=>{window.__pad={id:'Xbox virtual',index:0,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:16},()=>({pressed:false,value:0}))};Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[window.__pad]});}""")
+        p.wait_for_timeout(300)
+        def pad_button(i,verify=None):
+            # Keep virtual button pressed until the expected UI transition is observed.
+            # Fixed 350 ms sleeps miss pulses on heavily loaded software-rendered CI browsers.
+            p.evaluate('(i)=>{window.__pad.buttons[i]={pressed:true,value:1}}',i)
+            try:
+                if verify is None: p.wait_for_timeout(450)
+                else: verify()
+            finally:
+                p.evaluate('(i)=>{window.__pad.buttons[i]={pressed:false,value:0}}',i)
+                p.wait_for_timeout(140)
+        pad_button(11,lambda: expect(p.locator('#perspectiveBtn')).to_have_text('3P'))
+        pad_button(11,lambda: expect(p.locator('#perspectiveBtn')).to_have_text('1P'))
+        pad_button(15,lambda: expect(p.locator('#modalTitle')).to_have_text('Inventario de Daniel'))
+        pad_button(1,lambda: expect(p.locator('#modal')).to_be_hidden())
+        pad_button(12,lambda: expect(p.locator('#modalTitle')).to_have_text('Mapa del valle'))
+        pad_button(1,lambda: expect(p.locator('#modal')).to_be_hidden())
+        # Navigate the real deduction UI using only the pad after opening.
+        pad_button(8,lambda: expect(p.locator('#modalTitle')).to_have_text('Tablero de deducción'))
+        assert p.evaluate("document.activeElement.tagName") in ('SELECT','BUTTON','INPUT')
+        pad_button(13)
+        assert p.evaluate("document.activeElement.tagName") in ('SELECT','BUTTON','INPUT')
+        pad_button(1,lambda: expect(p.locator('#modal')).to_be_hidden())
+        # Analog walk and right-stick view: save via actual game menu.
+        go_to(0,60)
+        p.evaluate("window.__pad.axes=[0,-1,.4,-.3]")
+        p.wait_for_timeout(1200)
+        p.evaluate("window.__pad.axes=[0,0,0,0]")
+        p.wait_for_timeout(300)
+        p.locator('#pauseBtn').click()
+        p.get_by_role('button',name='Guardar',exact=True).click()
+        assert saved()['player']['z']<59.8, saved()['player']
+        assert saved()['player']['heading']>0, saved()['player']
+        # Car fixture moves player only; entering, driving, switching and leaving use pad.
+        car=saved()['car']
+        go_to(car['x'],car['z']+2.5)
+        pad_button(3)
+        expect(p.locator('#mode')).to_have_text('EN VEHÍCULO')
+        p.evaluate("window.__pad.buttons[7]={pressed:true,value:.8}")
+        p.wait_for_timeout(1600)
+        p.evaluate("window.__pad.buttons[7]={pressed:false,value:0}")
+        p.wait_for_timeout(200)
+        expect(p.locator('#driveInfo')).to_be_visible()
+        p.locator('#pauseBtn').click()
+        p.get_by_role('button',name='Guardar',exact=True).click()
+        assert abs(saved()['car']['z']-car['z'])>.15, saved()['car']
+        pad_button(11)
+        expect(p.locator('#perspectiveBtn')).to_have_text('3P')
+        pad_button(11)
+        pad_button(3)
+        expect(p.locator('#mode')).to_have_text('A PIE')
+        p.evaluate('()=>{delete navigator.getGamepads;}')
+        p.wait_for_timeout(300)
+        if p.locator('#modal').is_visible(): p.get_by_role('button',name='Continuar',exact=True).click()
         # Real Web Audio initialization, mixer persistence and radio controls.
         p.locator('#radioBtn').click()
         expect(p.locator('#modalTitle')).to_have_text('Radio del condado')
