@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC8 · The Forgotten Secrets
+# BLACKWATER FALLS 404 — RC9 · Definitive Polish
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -68,3 +68,6 @@ Audio original procedural Web Audio: siete motivos musicales, mezcla adaptativa 
 
 ## RC8 — The Forgotten Secrets
 Doce documentos ocultos en interiores y tres investigaciones secundarias. Los documentos aparecen a partir de su día y pueden recuperarse hasta la decisión final. Entra con I, acércate a la mesa y pulsa F; si coincide con una prueba principal, archívala primero y vuelve a pulsar F. Las investigaciones se cierran examinando la mesa del lugar de entrega después de reunir los documentos. U o Expediente > Archivo de los olvidados muestra el progreso. Dos opciones finales alternativas aparecen únicamente al completar sus requisitos narrativos; cuatro finales anteriores siguen disponibles. Las partidas RC1–RC7 no pierden su desenlace. No se requieren secretos para terminar la campaña. 
+
+## RC9 — Definitive Polish
+HUD y minimapa actualizados como máximo a 10 Hz durante juego continuo; audio a 20 Hz; fondo de diálogos limitado a 5 FPS; modo CPU limitado a 30 FPS; pasos de simulación acotados de hasta 50 ms y límite de 200 ms ante retrasos. Menos partículas en modos Classic y Rendimiento. Ratón con arrastre para girar a pie, ajustes visuales persistentes, navegación de botones del menú/diálogo mediante mando (cruceta, A, B/Start), recuperación CPU si se pierde WebGL, silencio al ocultar pestaña y salida de vehículo unificada. Mejoras menores de geometría, contraste y distribución de botones; no es una renovación artística completa. Pruebas de lógica y navegador; sin medición comparativa de FPS en GPU física.
