@@ -76,7 +76,7 @@ function annexArt(m,id){
  // Actual floor, wall and ceiling share the collision plan.
  for(let z=a.minZ+.5;z<a.maxZ-.2;z+=.75)m.box(cx,.004,z,p.width-.22,.012,.025,mix(base,.55),0);
  m.box(cx,4.2,cz,p.width,.12,p.depth,[.34,.34,.31],6);
- m.box(cx,3.98,cz,1.2,.12,.65,ink,4);
+ m.box(cx,3.98,cz,1.2,.12,.65,[.25,.25,.23],6);
  m.box(side*7,3.0,5.5,.24,1.2,3.7,wood,1);
  for(const z of p.door)m.box(side*7,0,z,.24,3.0,.13,wood,1);
  m.box(side*(7+.40),1.25,6.7,.11,.21,.18,[.78,.74,.62],6);
@@ -118,10 +118,10 @@ function makeRoom(id){
  }
  m.box(0,0,-6.8,2.6,.9,1.1,wood,1);m.box(0,.9,-6.8,2.8,.12,1.3,[.45,.32,.21],1);
  m.box(0,1.02,-6.8,.65,.065,.44,[.85,.78,.62],4);
- for(const z of [-5,3]){m.box(0,3.8,z,1.2,.16,.55,[.91,.73,.43],4);}roomArt(m,id);annexArt(m,id);
+ for(const z of [-5,3]){m.box(0,3.8,z,1.2,.16,.55,[.25,.25,.23],6);}roomArt(m,id);annexArt(m,id);
  return m;
 }
-function interiorMesh(s,t,walking,first=false){let m=new Mesh(),p=s.player;const plan=interiorPlan(s.interior),lit=s.roomLit!==false;for(const [x,z] of [[0,-3.5],[plan.cx,plan.cz]]){m.box(x,3.88,z,.70,.055,.35,lit?plan.tint:[.12,.13,.14],lit?4:6);}if(s.guided)m.cone(plan.exhibit.x,.02,plan.exhibit.z,.16,.48,plan.tint,4);if(!first)person(m,p.x,p.z,1.8,[.34,.40,.39],walking,t,p.heading,'daniel',s.locomotion,s.sanity);m.cone(roomEvidence.x,1.65+Math.sin(t*3)*.10,roomEvidence.z,.18,.35,[1,.65,.23],4,4);return m;}
+function interiorMesh(s,t,walking,first=false){let m=new Mesh(),p=s.player;const plan=interiorPlan(s.interior),lit=s.roomLit!==false;for(const [x,y,z] of [[0,3.74,-5],[0,3.74,3],[plan.cx,3.92,plan.cz]]){m.box(x,y,z,.97,.055,.42,lit?plan.tint:[.12,.13,.14],lit?4:6);}if(s.guided)m.cone(plan.exhibit.x,.02,plan.exhibit.z,.16,.48,plan.tint,4);if(!first)person(m,p.x,p.z,1.8,[.34,.40,.39],walking,t,p.heading,'daniel',s.locomotion,s.sanity);m.cone(roomEvidence.x,1.65+Math.sin(t*3)*.10,roomEvidence.z,.18,.35,[1,.65,.23],4,4);return m;}
 
 const matmul=(a,b)=>{let o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[i*4+j]+=a[k*4+j]*b[i*4+k];return o;};
 function perspective(fov,aspect,n,f){let s=1/Math.tan(fov/2);return new Float32Array([s/aspect,0,0,0,0,s,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0]);}
