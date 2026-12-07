@@ -1,4 +1,4 @@
-export const VERSION='1.0.0-rc.11';
+export const VERSION='1.0.0-rc.12';
 export const BOUNDS=155;
 export const places=[
 {id:'motel',name:'Motel Pine Rest',x:-18,z:18,w:20,d:9,h:6,color:[.35,.27,.22],clue:'tape',label:'MOTEL'},
@@ -354,6 +354,6 @@ export function exitVehicle(s){
  }
  return false;
 }
-export function normalizeDisplay(raw){return {quality:['classic','sharp','low'].includes(raw?.quality)?raw.quality:'classic',effects:raw?.effects!==false,mouse:raw?.mouse!==false};}
+export function normalizeDisplay(raw){return {quality:['classic','sharp','cinematic','low'].includes(raw?.quality)?raw.quality:'classic',effects:raw?.effects!==false,mouse:raw?.mouse!==false};}
 export function gamepadEdges(previous,buttons){const current=Array.from(buttons||[],b=>!!b?.pressed);return {current,pressed:current.flatMap((on,i)=>on&&!previous[i]?[i]:[])};}
 export function simulationSteps(elapsed){if(!Number.isFinite(elapsed)||elapsed<=0)return [];const total=Math.min(.2,elapsed),n=Math.ceil(total/.05);return Array(n).fill(total/n);}
