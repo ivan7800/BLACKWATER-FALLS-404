@@ -1,0 +1,4 @@
+# RC16 QA
+Base RC15 main 54058c75. REA CLI documentation consulted (static JS application analysis); executable unavailable in local runtime, Node 22.16 below documented REA minimum. Pure puzzle validation integrated with actual campaign decisions and save replay. Fresh UI games opt in to required reconstructions; legacy saves unchanged and optional puzzles available. No change to six ending identities or secret prerequisites. Node adversarial tests and HTTP campaign test extended; physical visual/controller and campaign duration not certified. No new external assets.
+
+Controller menu traversal includes native summary controls, and A activates them so the dossier can be reviewed without a mouse. The browser test checks expansion of the evidence drawer. Physical controller-only traversal remains unverified.
