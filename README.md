@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC10 · Cinematic Edition
+# BLACKWATER FALLS 404 — RC13 · Living World
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -7,8 +7,8 @@
 No se necesitan dependencias npm ni servicios externos. Descomprime el ZIP. En Linux, ejecuta `./start-linux.sh` (o `bash start-linux.sh`). En Windows, ejecuta `start-windows.bat` con Python 3 instalado. Abre <http://localhost:8080/>. Alternativa: desde la carpeta del juego, `python3 -m http.server 8080 --bind 127.0.0.1` (Windows: `py -3 -m http.server 8080 --bind 127.0.0.1`). No abrir `index.html` directamente: los módulos ES requieren un servidor HTTP.
 
 - WASD: movimiento / conducción. Q/E o flechas izquierda/derecha: giro; W/S o flechas arriba/abajo: avanzar/retroceder.
-- F: interactuar; V: entrar/salir del coche; H: luces; M: mapa; J: expediente; Esc: pausa.
-- Mando: stick izquierdo, stick derecho X, A, Y, View y Menu. Controles táctiles visibles con puntero grueso. Pendiente de validar con hardware real.
+- F: interactuar / examinar; I: entrar o salir de edificios; V: entrar/salir del coche; H: luces; M: mapa o plano interior; J: expediente; P: perspectiva; O: inventario; Esc: pausa.
+- Mando: stick izquierdo para moverse, derecho para mirar; A confirma, B vuelve, X examina, Y vehículo, R3 perspectiva, RB luz, LB radio, LT/RT gatillos analógicos, cruceta para archivos y mapa, View deducción, Menu pausa. Controles táctiles visibles con puntero grueso. Pendiente de validar con hardware real.
 - Sigue el objetivo dorado. El coche se indica en naranja. Interactúa cerca de la entrada de la gasolinera para repostar.
 - Guardado local automático y manual; el botón de nueva investigación solicita confirmación si existe una partida. No hay cuentas ni telemetría.
 
@@ -24,7 +24,7 @@ git remote add origin https://github.com/ivan7800/BLACKWATER-FALLS-404.git
 git push -u origin main
 ```
 
-Si el repositorio ya tiene contenido, clónalo y añade los archivos en una rama; revisa diferencias antes de fusionar, sin force push. En Settings > Pages > Build and deployment selecciona GitHub Actions. El workflow Pages ejecuta las pruebas y despliega solo los archivos del juego. Comprueba el resultado de Actions y la URL que publica GitHub. URL prevista (no verificada): `https://ivan7800.github.io/BLACKWATER-FALLS-404/`.
+Si el repositorio ya tiene contenido, clónalo y añade los archivos en una rama; revisa diferencias antes de fusionar, sin force push. En Settings > Pages > Build and deployment selecciona GitHub Actions. El workflow Pages ejecuta las pruebas y despliega solo los archivos del juego. Comprueba el resultado de Actions y la URL que publica GitHub. URL de GitHub Pages: `https://ivan7800.github.io/BLACKWATER-FALLS-404/`. La versión RC12 se publicó correctamente; consultar Actions para comprobar cada actualización.
 
 ## RC1: alcance real
 
@@ -82,3 +82,6 @@ RC11 orientation hotfix: models now face actual movement in every direction, inc
 
 ## RC12 — Immersive First Person (integration candidate)
 Default first-person camera and P/R3 alternate perspective; horizontal FOV 70–110°, vertical mouse and stick look, explicit Pointer Lock capture button plus drag/touch fallback, optional bob and minimal HUD. Separate camera-space low-poly equipment/cockpit mesh in both renderers, 3D flashlight and adjustable focus. Progressive driving and analog triggers, normalized sticks, controller profiles, remapping, menu focus/scroll, haptics when supported and neutral reconnection gate. B or X near a door enters a room; B exits rooms; X near an anomaly documents it. A interacts with evidence. O or right d-pad equips existing items; RT uses equipment or accelerates when driving. Persistent preferences separate from save schema. No physical hardware certification. Four graphics profiles. Existing campaign unchanged.
+
+## RC13 — Living World
+All twelve existing interiors retain their original clue desk and entrance. Each now has a connected, separately themed annex with distinct dimensions, solid furniture, original low-poly objects, ambient inspectable detail, switchable interior lighting, and a live interior map. Press F/A near an object or switch; M/d-pad up opens the interior plan. The new ambient details are optional and do not change story gates or the save schema. WebGL and Canvas use shared room geometry and layout. Materials remain procedural, not photographed textures. Interior lights reset on re-entry. No physical acceptance claimed.

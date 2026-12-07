@@ -1,0 +1,6 @@
+# RC13 Living World
+Base RC12 main 6f46d717. Shared original interior plan in src/interiors.js, with collision, renderer, interaction and map integration. Twelve annexes; core evidence coordinates and progression unchanged. Node tests traverse collision graph to exhibits and switches. Existing browser regression retained. Physical visual, GPU benchmark, real controller and full campaign acceptance pending. REA documentation is reference only; CLI not executed. No new external assets. This phase implements connected room extensions, not every proposed multi-floor building or authored texture; those remain future art tasks.
+
+RC13 browser expansion: real movement from the original shop spawn to the connected annex, switch off/on, examine original optional narrative object, inspect live floor plan, return and collect the original archived clue. Interior layout plans cached to avoid repeated allocations in collision checks. Assertions use the live minimap coordinates to stop movement, not teleportation.
+
+Release housekeeping: runtime version, package and start screen aligned. Static fixture housings no longer emit light when switched off; movable dynamic fixture faces reflect the room switch state. First two RC13 CI revisions passed 83 Node tests and the HTTP browser scenario; latest commit still subject to its own gate.
