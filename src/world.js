@@ -1,5 +1,5 @@
 import {interiorPlan,inInterior} from './interiors.js';
-export const VERSION='1.0.0-rc.13';
+export const VERSION='1.0.0-rc.14';
 export const BOUNDS=155;
 export const places=[
 {id:'motel',name:'Motel Pine Rest',x:-18,z:18,w:20,d:9,h:6,color:[.35,.27,.22],clue:'tape',label:'MOTEL'},
@@ -79,12 +79,13 @@ export const occurredEvents=(minute,day=1)=>townEvents.filter(e=>day>1||minute>=
 const topicNames={radio:'Emisión de KBF-97',motel:'Habitación seis',bell:'Campana',mill:'Turno del aserradero',parcel:'Paquete de Evelyn',clinic:'Enfermería',sky:'Cielo del observatorio',power:'Suministro de la torre',school:'Aula',road:'Carretera norte'};
 export const topicName=id=>topicNames[id]||id;
 export function townPhase(n,minute,day=1){
- const a=1140+n.offset,b=1200+n.offset,c=1300+n.offset,d=1370+n.offset;
+ const shift=day===1?0:((day*7+n.offset*3)%23)-11,a=1140+n.offset+shift,b=1200+n.offset+shift,c=1300+n.offset+shift,d=1370+n.offset+shift;
+ const leisure=day===1?n.leisure:day===2&&n.offset%3===0?'church':day===3&&['road','sky'].includes(n.topic)?'observatory':day===4&&n.offset%3===1?'sheriff':day===5&&n.offset%2===0?'diner':day===6&&n.offset%3===2?'station':day===7&&n.offset%2===0?'church':n.leisure;
  if(absent(n,minute,day))return {kind:'missing',place:null};
  if(minute<a)return {kind:'work',place:n.work};
- if(minute<b)return {kind:'travel',from:n.work,place:n.leisure,start:a,end:b};
- if(minute<c)return {kind:'leisure',place:n.leisure};
- if(minute<d)return {kind:'travel',from:n.leisure,place:n.home,start:c,end:d};
+ if(minute<b)return {kind:'travel',from:n.work,place:leisure,start:a,end:b};
+ if(minute<c)return {kind:'leisure',place:leisure};
+ if(minute<d)return {kind:'travel',from:leisure,place:n.home,start:c,end:d};
  return {kind:'home',place:n.home};
 }
 export function residentAnchor(n,id){
@@ -126,10 +127,83 @@ export function npcPosition(n,minute,day=1){
  const t=clamp((at-seg.start)/seg.length,0,1);
  return {x:seg.a.x+(seg.b.x-seg.a.x)*t,z:seg.a.z+(seg.b.z-seg.a.z)*t,visible:true,walking:true,travel:at,heading:Math.atan2(seg.b.x-seg.a.x,-(seg.b.z-seg.a.z))};
 }
+// Stationary residents may occupy the connected interiors, with stable, reachable
+// slots. Travel remains the original collision-checked exterior route. No new save fields.
+const residentSlotCache=new Map();
+function residentSlots(id){
+ if(residentSlotCache.has(id))return residentSlotCache.get(id);
+ const plan=interiorPlan(id),out=[];
+ const candidates=[];
+ for(const z of [-3,-1,1,3])for(const x of [-2.5,2.5,-4.5,4.5])candidates.push({x,z});
+ for(const z of [plan.annex.minZ+3.3,plan.cz,plan.annex.maxZ-2.6])for(const x of [plan.cx,plan.cx+plan.side*1.6])candidates.push({x,z});
+ for(const q of candidates){
+ if(roomBlocked(id,q.x,q.z,.65)||Math.abs(q.x)<1.5||dist(q,roomEvidence)<3.1||dist(q,roomExit)<3.1||dist(q,plan.exhibit)<2.6||dist(q,plan.switchAt)<2.1||out.some(p=>dist(p,q)<1.65))continue;
+ // Ensure an open adjacent standing point, never a trapped decorative model.
+ if(![[1,0],[-1,0],[0,1],[0,-1]].some(([x,z])=>!roomBlocked(id,q.x+x,q.z+z,.65)))continue;
+ out.push({...q,heading:Math.atan2(-q.x,q.z)});
+ }
+ residentSlotCache.set(id,out.slice(0,4));return residentSlotCache.get(id);
+}
+let presenceKey='',presenceCache=new Map();
+function indoorAssignments(minute,day){
+ const key=day+':'+Math.floor(minute);
+ if(key===presenceKey)return presenceCache;
+ presenceKey=key;presenceCache=new Map();
+ for(const site of places){
+ const candidates=npcs.filter(n=>{const p=townPhase(n,minute,day);return p.kind!=='travel'&&p.kind!=='missing'&&p.place===site.id;});
+ const slots=residentSlots(site.id);
+ // Keep at least one exterior resident at each occupied location with multiple inhabitants.
+ const count=Math.min(slots.length,Math.max(1,candidates.length-1),3);
+ const ordered=candidates.slice().sort((a,b)=>((npcs.indexOf(a)+day)%npcs.length)-((npcs.indexOf(b)+day)%npcs.length));
+ ordered.slice(0,count).forEach((n,i)=>presenceCache.set(n.id,{...slots[i],interior:site.id}));
+ }
+ return presenceCache;
+}
+export function residentActivity(n,minute,day=1){
+ const phase=townPhase(n,minute,day);
+ if(phase.kind==='missing')return 'missing';
+ if(phase.kind==='travel')return 'walk';
+ if(day>=5&&n.offset%3===0)return 'uneasy';
+ if(phase.kind==='work'){if(['diner','motel','store'].includes(n.work))return 'service';if(['mill','station','radio'].includes(n.work))return 'tools';if(['sheriff','observatory'].includes(n.work))return 'paper';return 'watch';}
+ if(phase.kind==='home')return 'rest';
+ return n.offset%2?'talk':'rest';
+}
+export const activityName=a=>({missing:'Desaparecido',walk:'Caminando',service:'Atendiendo',paper:'Revisando documentos',tools:'Trabajando',watch:'Vigilando',uneasy:'Inquieto',rest:'Descansando',talk:'Conversando'})[a]||'Esperando';
+export function residentPresence(n,minute,day=1){
+ const q=npcPosition(n,minute,day),indoor=indoorAssignments(minute,day).get(n.id);
+ return indoor?{...q,...indoor,worldX:q.x,worldZ:q.z,visible:false,walking:false,activity:residentActivity(n,minute,day)}:{...q,interior:null,worldX:q.x,worldZ:q.z,activity:residentActivity(n,minute,day)};
+}
+export function indoorResidents(id,minute,day=1){
+ const assigned=indoorAssignments(minute,day);return npcs.filter(n=>assigned.get(n.id)?.interior===id).map(n=>({n,pose:residentPresence(n,minute,day)}));
+}
+export function nearbyResident(id,p,minute,day=1){
+ return indoorResidents(id,minute,day).map(q=>({...q,d:dist(p,q.pose)})).filter(q=>q.d<2.1).sort((a,b)=>a.d-b.d)[0]||null;
+}
+const nightRemarks=[
+ 'Esta noche hay demasiadas luces encendidas para un pueblo tan pequeño.',
+ 'Desde que Noel e Isaac faltan, nadie quiere cerrar los edificios a solas.',
+ 'El lago parece más tranquilo que ayer. Eso es lo que más me preocupa.',
+ 'Hoy he tenido que comprobar la fecha dos veces.',
+ 'Hay voces familiares en la radio. Prefiero no contestar.',
+ 'He visto el mismo coche pasar por el cruce más de una vez.',
+ 'Al amanecer quiero que alguien compruebe que seguimos aquí.'
+];
+export function residentRemark(s,n){
+ const a=s.social[n.id],phase=townPhase(n,s.minute,s.day),other=npcs.find(p=>p.id===n.relation);
+ const memory=a?.topics.includes('press')?'No he olvidado que cuestionaste mi declaración.':a?.topics.includes('alibi')?'Ya hablamos de aquella noche.':a?.topics.includes('intro')?'Me alegra verte de nuevo.':'No te había visto por aquí.';
+ const loss=absent(other,s.minute,s.day)?' No consigo localizar a '+other.name+'.':s.day===1&&s.minute>=1397?' ¿Has oído lo de Noel?':'';
+ const trust=(a?.trust||0)>=2?' Si necesitas contrastar mi versión, volveré a escucharte.':'';
+ return memory+' '+nightRemarks[Math.max(0,Math.min(6,s.day-1))]+loss+trust;
+}
+export function residentExchange(n,minute,day=1){
+ const p=townPhase(n,minute,day);if(p.kind==='missing'||p.kind==='travel')return null;
+ const a=residentPresence(n,minute,day),other=npcs.find(b=>b!==n&&!absent(b,minute,day)&&townPhase(b,minute,day).place===p.place&&townPhase(b,minute,day).kind!=='travel'&&residentPresence(b,minute,day).interior===a.interior);
+ return other?{other,lines:[n.name+': '+nightRemarks[day-1],other.name+': '+(day===1?'No demos nada por supuesto.':'Habla más bajo. No quiero que se borre otro nombre.')]}:null;
+}
 export function residentStatus(n,minute,day=1){
  const p=townPhase(n,minute,day);if(p.kind==='missing')return 'Desaparecido';
  const name=places.find(q=>q.id===p.place)?.name||'Desconocido';
- return ({work:'Trabajando cerca de ',travel:'En camino a ',leisure:'Descanso cerca de ',home:'En las inmediaciones de su alojamiento: '})[p.kind]+name;
+ const q=residentPresence(n,minute,day);return p.kind==='travel'?'En camino a '+name:activityName(q.activity)+' · '+(q.interior?'Dentro de ':'En las inmediaciones de ')+name;
 }
 export function socialRecord(s,n,kind){
  if(!npcs.includes(n)||absent(n,s.minute,s.day)||!['intro','alibi','press'].includes(kind))return false;

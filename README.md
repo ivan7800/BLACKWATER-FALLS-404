@@ -1,4 +1,4 @@
-# BLACKWATER FALLS 404 — RC13 · Living World
+# BLACKWATER FALLS 404 — RC14 · The Living Town
 
 **La frecuencia de los ausentes** · aventura 3D de investigación y horror retro original · autor de proyecto: I. Roig / 404.
 
@@ -85,3 +85,6 @@ Default first-person camera and P/R3 alternate perspective; horizontal FOV 70–
 
 ## RC13 — Living World
 All twelve existing interiors retain their original clue desk and entrance. Each now has a connected, separately themed annex with distinct dimensions, solid furniture, original low-poly objects, ambient inspectable detail, switchable interior lighting, and a live interior map. Press F/A near an object or switch; M/d-pad up opens the interior plan. The new ambient details are optional and do not change story gates or the save schema. WebGL and Canvas use shared room geometry and layout. Materials remain procedural, not photographed textures. Interior lights reset on re-entry. No physical acceptance claimed.
+
+## RC14 — The Living Town
+35 residents now have varied evening destinations and departure times across the seven days, occupy selected collision-safe interior slots, and remain discoverable through the census, indoor map and exterior tracking. Stationary activity poses include work with documents/tools, watch, rest, talk and unease. Optional contextual exchanges and memory of interviews use existing social data; no new required clues, save schema changes, or physical hardware claims. Indoor/outdoor transitions occur at scheduled phases; NPCs are non-solid to preserve access. No autonomous voice dialogue or full seated animation in this phase.

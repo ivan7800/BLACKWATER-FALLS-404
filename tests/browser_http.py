@@ -25,12 +25,12 @@ try:
         expect(p.locator('#fatal')).to_be_hidden()
         def saved():
             return p.evaluate("JSON.parse(localStorage.getItem('blackwater404-save-v1'))")
-        def go_to(x,z):
+        def go_to(x,z,minute=None):
             # Leave gameplay first, so no running autosave can overwrite the fixture.
             p.locator('#pauseBtn').click()
             p.get_by_role('button',name='Menú principal').click()
             expect(p.locator('#start')).to_be_visible()
-            p.evaluate("""([x,z])=>{const key='blackwater404-save-v1';const state=JSON.parse(localStorage.getItem(key));state.player={x,z,heading:0};state.driving=false;localStorage.setItem(key,JSON.stringify(state));}""",[x,z])
+            p.evaluate("""([x,z,minute])=>{const key='blackwater404-save-v1';const state=JSON.parse(localStorage.getItem(key));state.player={x,z,heading:0};state.driving=false;if(minute!==null)state.minute=minute;localStorage.setItem(key,JSON.stringify(state));}""",[x,z,minute])
             assert saved()['player']['x']==x and saved()['player']['z']==z
             p.locator('#continueGame').click()
             expect(p.locator('#hud')).to_be_visible()
@@ -192,7 +192,7 @@ try:
         assert saved()['deductions']==['time','source']
         p.locator('#closeModal').click()
         # Optional archive in the shop interior; real movement, no interior fixture.
-        go_to(-49,27)
+        go_to(-49,27,1120)
         p.keyboard.press('i')
         expect(p.locator('#mode')).to_have_text('INTERIOR')
         # RC13: traverse the actual doorway from the spawn point, no position fixture.
@@ -202,6 +202,21 @@ try:
                 p.wait_for_function(condition,timeout=90000)
             finally:
                 p.keyboard.up(key)
+        # Meet a scheduled indoor resident at work using actual keyboard movement.
+        walk_until('w',"Number(document.getElementById('miniMap').dataset.z)<2.3")
+        walk_until('a',"document.getElementById('prompt').textContent.includes('RUTH VALE')")
+        p.keyboard.press('f')
+        expect(p.locator('#modalTitle')).to_have_text('Ruth Vale')
+        p.get_by_role('button',name='Preguntar por la noche').click()
+        assert 'alibi' in saved()['social']['ruth']['topics']
+        p.get_by_role('button',name='Escuchar conversación').click()
+        expect(p.locator('#modalKicker')).to_have_text('VIDA DEL PUEBLO')
+        p.get_by_role('button',name='Volver a preguntas').click()
+        p.get_by_role('button',name='Continuar',exact=True).click()
+        p.keyboard.press('i')
+        expect(p.locator('#mode')).to_have_text('A PIE')
+        p.keyboard.press('i')
+        expect(p.locator('#mode')).to_have_text('INTERIOR')
         walk_until('a',"document.getElementById('prompt').textContent.includes('INTERRUPTOR')")
         p.keyboard.press('f')
         expect(p.locator('#notification')).to_have_text('Iluminación desconectada')
