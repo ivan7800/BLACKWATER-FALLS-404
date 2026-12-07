@@ -1,0 +1,4 @@
+# RC11 character audit
+Previous animation translated rigid blocks on a time-based sine wave. New original articulated geometry and locomotion use measured displacement, bounded acceleration, separate visual heading and collision-preserving movement. Tests cover profiles, geometry, gait, sprint, stop, interior path and browser keyboard travel. No claim of physical visual acceptance, mocap, full skeletal IK, or REA execution. Existing campaign and offline checks remain mandatory.
+
+Facing regression: world positive heading points toward +X but previous character-local transform rotated the front toward -X. Corrected local coordinates and Mesh.box rotation for all characters; car front uses the same convention. Actual rendered nose and boot placement tested in eight directions; movement facing follows displacement and no longer snaps to camera on stopping. Camera controls and collision logic remain intact.

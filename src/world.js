@@ -1,4 +1,4 @@
-export const VERSION='1.0.0-rc.10';
+export const VERSION='1.0.0-rc.11';
 export const BOUNDS=155;
 export const places=[
 {id:'motel',name:'Motel Pine Rest',x:-18,z:18,w:20,d:9,h:6,color:[.35,.27,.22],clue:'tape',label:'MOTEL'},
@@ -123,7 +123,7 @@ export function npcPosition(n,minute,day=1){
  const seg=route.segments.find(q=>at<=q.start+q.length)||route.segments.at(-1);
  if(!seg)return {...route.points[0],visible:true,walking:false,heading:0};
  const t=clamp((at-seg.start)/seg.length,0,1);
- return {x:seg.a.x+(seg.b.x-seg.a.x)*t,z:seg.a.z+(seg.b.z-seg.a.z)*t,visible:true,walking:true,heading:Math.atan2(seg.b.x-seg.a.x,-(seg.b.z-seg.a.z))};
+ return {x:seg.a.x+(seg.b.x-seg.a.x)*t,z:seg.a.z+(seg.b.z-seg.a.z)*t,visible:true,walking:true,travel:at,heading:Math.atan2(seg.b.x-seg.a.x,-(seg.b.z-seg.a.z))};
 }
 export function residentStatus(n,minute,day=1){
  const p=townPhase(n,minute,day);if(p.kind==='missing')return 'Desaparecido';

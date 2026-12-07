@@ -74,3 +74,8 @@ HUD y minimapa actualizados como máximo a 10 Hz durante juego continuo; audio a
 
 ## RC10 — Cinematic Edition
 Original procedural architectural profiles for all 12 locations, distinct rooflines and observatory dome, facade accents, differentiated floor treatments, room details on existing furniture, character facial/clothing detail, vehicle grille and mirrors, directional lights in WebGL and Canvas, reversed snow on day 3 and refreshed title treatment. Collision footprints and story remain unchanged. Geometry audit tests and existing HTTP campaign checks; no physical GPU benchmark or claim of authored photorealistic textures.
+
+## RC11 — Character Overhaul
+Original modular articulated low-poly characters, 35 deterministic resident profiles and separate Daniel/Evelyn designs. Jointed tapered limbs, knees, elbows, boots, layered coats, accessories and facial geometry. Distance-driven gait, acceleration and braking, visual facing independent of camera, interior walking, exterior sprint with Shift or controller stick click, and touch RUN. No external models or rigging dependencies. Save schema unchanged; movement state is transient. Both WebGL and Canvas use the same characters. Visual acceptance on physical hardware remains necessary.
+
+RC11 orientation hotfix: models now face actual movement in every direction, including reverse and sideways travel. Stopping retains the last facing unless the player turns explicitly. Corrected vehicle visual heading as well.

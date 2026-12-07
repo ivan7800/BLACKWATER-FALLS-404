@@ -57,6 +57,15 @@ try:
         p.locator('#pauseBtn').click()
         p.get_by_role('button',name='Guardar',exact=True).click()
         assert saved()['player']['heading']!=before
+        # Actual keyboard locomotion and running, not a position fixture for this check.
+        go_to(0,60)
+        p.keyboard.down('w')
+        p.wait_for_timeout(650)
+        p.keyboard.up('w')
+        p.wait_for_timeout(250)
+        p.locator('#pauseBtn').click()
+        p.get_by_role('button',name='Guardar',exact=True).click()
+        assert saved()['player']['z']<59.5, saved()['player']
         # Real Web Audio initialization, mixer persistence and radio controls.
         p.locator('#radioBtn').click()
         expect(p.locator('#modalTitle')).to_have_text('Radio del condado')
