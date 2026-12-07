@@ -19,14 +19,14 @@ export function readPad(gp,prefs){const p=normalizePad(prefs),a=gp?.axes||[],but
 export const newPadSession=()=>({index:null,id:'',armed:false,previous:{},run:false});
 export function padFrame(session,gp,prefs){
  if(!gp){const disconnected=session.index!==null;Object.assign(session,newPadSession());return {pad:null,edges:[],disconnected};}
- const pad=readPad(gp,prefs),changed=session.index!==pad.index||session.id!==pad.id;
+ const pad=readPad(gp,prefs),changed=session.index!==pad.index||session.id!==pad.id,replaced=changed&&session.index!==null;
  if(changed)Object.assign(session,newPadSession(),{index:pad.index,id:pad.id});
  const neutral=Math.hypot(...pad.move)<.03&&Math.hypot(...pad.look)<.03&&Object.values(pad.values).every(v=>v<.10);
- if(!session.armed){session.previous=pad.pressed;if(neutral)session.armed=true;return {pad:null,edges:[],disconnected:false,connected:changed};}
+ if(!session.armed){session.previous=pad.pressed;if(neutral)session.armed=true;return {pad:null,edges:[],disconnected:false,connected:changed,replaced};}
  const edges=Object.keys(PAD_MAP).filter(k=>pad.pressed[k]&&!session.previous[k]);session.previous=pad.pressed;
  if(edges.includes('run'))session.run=!session.run;
  pad.running=prefs.runToggle?session.run:pad.pressed.run;
- return {pad,edges,disconnected:false,connected:changed};
+ return {pad,edges,disconnected:false,connected:changed,replaced};
 }
 export function vibratePad(gp,prefs,kind){
  if(!gp||!prefs.vibration)return false;
