@@ -31,7 +31,12 @@ try:
                 sleep(.08)
             raise AssertionError('Timed out waiting for '+expression+'; page errors: '+str(errors))
         p.goto(url)
-        assert p.evaluate("() => {try {window.eval('1+1');return false;}catch(e){return e.name==='EvalError';}}"), 'CSP must block page eval'
+        # Runtime.evaluate normally bypasses unsafe-eval restrictions for the
+        # debugger itself. Explicitly turn that exception off for this probe.
+        cdp=p.context.new_cdp_session(p)
+        probe=cdp.send('Runtime.evaluate',{'expression':"eval('1+1')",'allowUnsafeEvalBlockedByCSP':False})
+        assert 'exceptionDetails' in probe and probe['result'].get('className')=='EvalError',probe
+        cdp.detach()
         expect(p.locator('#newGame')).to_be_visible()
         expect(p.locator('#saveCard')).to_contain_text('ARCHIVO NUEVO')
         p.locator('#creditsBtn').click()
